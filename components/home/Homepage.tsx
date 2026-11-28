@@ -10,7 +10,7 @@ type State = { loader: boolean; sound: boolean; menu: boolean; world: number; no
 type Target = "home" | "companies" | "how" | "contact";
 
 const NARROW: Layout = { gx: "16px", wQ: "100%", tA: "84px", wA: "100%", wB: "100%", heroB: "104px", t1: "84px", b1: "auto", w1: "100%", w1H: "100%", w2: "100%", mL: "20px", mR: "20px", mT: "auto", mB: "92px", tBeach: "84px", linkB: "20px", tRoom: "84px", wRoom: "100%", wC: "100%", tagT: "18px", tagW: "104px", tQuote: "150px", bContact: "92px", tFoot: "30vh", refl: "22vw" };
-const WIDE: Layout = { gx: "clamp(28px,4.44vw,64px)", wQ: "min(66vw,1080px)", tA: "max(15vh,112px)", wA: "min(38vw,600px)", wB: "min(38vw,600px)", heroB: "clamp(56px,10vh,120px)", t1: "max(15vh,112px)", b1: "auto", w1: "min(38vw,600px)", w1H: "min(46vw,680px)", w2: "min(44vw,660px)", mL: "0px", mR: "auto", mT: "0px", mB: "auto", tBeach: "max(15vh,112px)", linkB: "20px", tRoom: "max(15vh,112px)", wRoom: "min(38vw,600px)", wC: "min(40vw,620px)", tagT: "clamp(19px,1.35vw,24px)", tagW: "min(168px,10.8vw)", tQuote: "max(34vh,260px)", bContact: "clamp(56px,12vh,130px)", tFoot: "46vh", refl: "12vw" };
+const WIDE: Layout = { gx: "clamp(28px,4.44vw,64px)", wQ: "min(66vw,1080px)", tA: "max(15vh,112px)", wA: "min(38vw,600px)", wB: "min(38vw,600px)", heroB: "clamp(56px,10vh,120px)", t1: "max(15vh,112px)", b1: "auto", w1: "min(38vw,600px)", w1H: "min(46vw,680px)", w2: "min(44vw,660px)", mL: "0px", mR: "auto", mT: "0px", mB: "auto", tBeach: "max(15vh,112px)", linkB: "20px", tRoom: "max(15vh,112px)", wRoom: "min(38vw,600px)", wC: "min(40vw,620px)", tagT: "clamp(19px,1.35vw,24px)", tagW: "clamp(104px,10.8vw,168px)", tQuote: "max(34vh,260px)", bContact: "clamp(56px,12vh,130px)", tFoot: "46vh", refl: "12vw" };
 
 const onResize = (cb: () => void) => {
   addEventListener("resize", cb);
@@ -229,7 +229,7 @@ export default function Homepage({ studioName, motion = true, notes = false }: {
         </div>
       )}
 
-      <Stage studioName={studioName} narrow={narrow} reflSize={L.refl} tagW={L.tagW} tagT={L.tagT} onFounder={founder} />
+      <Stage studioName={studioName} narrow={narrow} reflSize={L.refl} tagW={L.tagW} tagT={L.tagT} tagNote={vw >= 1100} onFounder={founder} />
       <Copy studioName={studioName} heroRow={vw >= 900} L={L} email={email} copied={copied} go={go} onFounder={founder} onCard={card} onCopy={copyEmail} />
 
       <div data-spacer style={{ height: `${SPACER_VH}vh` }} />

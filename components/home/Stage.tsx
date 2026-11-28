@@ -8,6 +8,8 @@ type Props = {
   reflSize: string;
   tagW: string;
   tagT: string;
+  // below ~1100px the six tags are too narrow for their one-line notes, so only the titles show
+  tagNote: boolean;
   onFounder: (i: number, on: boolean) => void;
 };
 
@@ -52,7 +54,7 @@ const plate = (st: CSSProperties = {}): CSSProperties => ({ position: "absolute"
 // The beach and the board share one warm grade so they sit in the same sunset as the apple.
 const WARM = "sepia(.28) saturate(1.06) hue-rotate(-9deg) brightness(1.02)";
 
-export default function Stage({ studioName, narrow, reflSize, tagW, tagT, onFounder }: Props) {
+export default function Stage({ studioName, narrow, reflSize, tagW, tagT, tagNote, onFounder }: Props) {
   return (
     <div data-stage className={s.stage}>
       {/* 1 · sky with an eye */}
@@ -216,7 +218,7 @@ export default function Stage({ studioName, narrow, reflSize, tagW, tagT, onFoun
                     <div style={{ position: "absolute", left: 8, top: "50%", width: 6, height: 6, marginTop: -3, borderRadius: "50%", background: "#C9B797", boxShadow: "inset 0 1px 1px rgba(0,0,0,.35)" }} />
                     <span style={{ fontFamily: "var(--mono)", fontWeight: 400, fontSize: 11, letterSpacing: ".14em", textTransform: "uppercase", opacity: 0.7, marginBottom: 5 }}>No. {k.n}</span>
                     <span style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: tagT, lineHeight: 1.1, textWrap: "balance" }}>{k.t}</span>
-                    {!narrow && <span style={{ fontSize: 14, lineHeight: 1.4, textWrap: "pretty", color: "rgba(30,27,24,.88)" }}>{k.d}</span>}
+                    {tagNote && <span style={{ fontSize: 14, lineHeight: 1.4, textWrap: "pretty", color: "rgba(30,27,24,.88)" }}>{k.d}</span>}
                   </div>
                   <div style={{ width: 1, height: 14, background: "rgba(60,40,30,.55)" }} />
                 </div>
