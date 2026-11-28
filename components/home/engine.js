@@ -504,7 +504,7 @@ export class HomeEngine {
     q.gulls.forEach((el, i) => { const gp = G.gulls[i]; if (!gp) return; const a = this.now * (.04 + i * .011) + i * 2.1, x = W * gp[0] + Math.sin(a) * W * .03, y = dy + H * gp[1] + Math.sin(a * 1.7) * 6, s2 = (this.n ? .3 : .34) + i * .05, fl = .7 + Math.sin(this.now * 3 + i * 1.3) * .3, dir = Math.cos(a) >= 0 ? 1 : -1;
       this.S(el, 'transform', `translate(${(x - 45).toFixed(1)}px,${(y - 20).toFixed(1)}px) scale(${(s2 * dir).toFixed(3)},${(s2 * fl).toFixed(3)})`); });
     const st = this.st.apple8, u = this.au(t), D = this.dive(u);
-    st.cam = { C: G.C, P: t > PA ? D.P : null, pitch: t > PA ? D.pitch : Math.atan(T.tn), fov: G.fov, shift: G.shift, yaw: t > PA ? D.yaw : G.yaw, ld: G.ld, near: t > PA ? cl(D.d * .25, .004, .04) : 0 }; st.peb = G.peb; st.lit = sm(2.62, 3.15, t); st.gfade = t > PA ? cl((D.d - .8) / 1.3, 0, 1) : 1; st.calm = sm(0, .12, u); st.pk = t > PA ? cl((D.d / ((st.deck && st.deck.size) || .0312) - .95) / 3.3, .03, 1) : 1;
+    st.cam = { C: G.C, P: t > PA ? D.P : null, pitch: t > PA ? D.pitch : Math.atan(T.tn), fov: G.fov, shift: G.shift, yaw: t > PA ? D.yaw : G.yaw, ld: G.ld, near: t > PA ? cl(D.d * .25, .004, .04) : 0 }; st.peb = G.peb; st.lit = sm(2.62, 3.15, t); st.gfade = t > PA ? cl((D.d - .8) / 1.3, 0, 1) : 1; st.calm = sm(0, .12, u); /* the deck's cream squares warm to the big board's e2 (measured on screen: deck x 1.023, .934, .882) as the square fills the view, so the swap at UF is colour for colour */ st.e2k = t > PA ? sm(.3, UF, u) : 0; st.pk = t > PA ? cl((D.d / ((st.deck && st.deck.size) || .0312) - .95) / 3.3, .03, 1) : 1;
     this.S(q.alay, 'visibility', t < TF ? 'visible' : 'hidden'); this.S(q.alay, 'opacity', (1 - sm(UF, UP, u)).toFixed(3));
   }
   w3(t) {
