@@ -14,9 +14,9 @@ const RANGE = [[0, 1.62], [-1, 12.87], [2.6, 14.06], [-2, -1], [2.6, 18.21], [16
 const NAVT = [0, 1.0, 4.1, 13.0, 13.0, 17.5, 22.5, 24.42];
 const JUMP = { home: 0, how: 14.2, companies: 18.6, contact: 26.9 };
 const PA = 3.2, PB = 4.7, TB1 = 12.4, TBE = 14.05;
-/* apple -> board, one camera over 1.5 screens: tilt to the floor (0-.2), dive into one cream tile (.2-.45); the tile becomes e2 (.45-.6: both cameras keep a slow push while the apple layer gives way to the board's own square, colour and texture only); pull straight up to the overhead board (.6-1) */
-const DU1 = .2, UF = .45, UP = .6, TH = PA + UF * (PB - PA), SB = (PB - PA) * (1 - UF), TF = TB1 + (UP - UF) / (1 - UF) * (TBE - TB1);
-/* the pull-up out of the tile starts fast and settles slowly (ease-out), so the bare sand passes quickly and the board is in view sooner */
+/* bottle -> board, one camera over 1.5 screens: tilt to the floor (0-.2), dive over the rail to the captain's table, its chessboard framed as the big board's overview (.2-.45); the bottle dissolves into the big board (.45-.6) while both cameras ease in together to the overview (to 1) */
+const DU1 = .2, UF = .45, UP = .6, KO = 1.3, TH = PA + UF * (PB - PA), SB = (PB - PA) * (1 - UF), TF = TB1 + (UP - UF) / (1 - UF) * (TBE - TB1);
+/* the hand-off starts fast and settles slowly (ease-out), so the board is at rest sooner */
 const PUK = 2.1, V1 = s => s <= TH ? s : s <= PB ? TB1 + (1 - Math.pow(Math.max(0, 1 - (s - TH) / SB), PUK)) * (TBE - TB1) : s + TBE - PB, VI1 = t => t <= TH ? t : t < TB1 ? TH : t <= TBE ? TH + (1 - Math.pow(Math.max(0, 1 - (t - TB1) / (TBE - TB1)), 1 / PUK)) * SB : t - (TBE - PB);
 const QA = 16.6, QB = 18.2, QL = 1.2, QK = (QB - QA) / QL, QD = QB - QA - QL;
 // The sky tilt (0.08 to 1.58) gets 1.2 screens of scroll instead of 1.5.
@@ -189,16 +189,22 @@ export class HomeEngine {
     this.q2 = { world: w2, plate, sea, sx: sea && sea.getContext('2d'), gulls: this.$$('[data-gull2]', w2), alay: this.$('[data-applelayer]'), skycl: this.$('[data-skycl]'), skl: this.$$('[data-skyl]') };
     Object.assign(this.st.apple8, { cam: null, peb });
   }
-  diveH() { const G = this.g2; return .47 / (Math.tan(G.fov * Math.PI / 360) * Math.max(1, this.W / this.H)); }
+  /* the overview framing of the big board, in board squares: camera height, distance back from the board's centre, look point (camO in beach6cfg) */
+  ovO() { return this.n ? [26, 8.5, .3, 44] : [18.5, 9.4, 0, 30]; }
+  /* both cameras ease in together over the hand-off: from KO times the overview distance at the end of the dive to the overview itself */
+  ovK(u) { const x = lin(UF, 1, u); return mx(KO, 1, x * x * (3 - 2 * x)); }
   dive(u) {
-    /* v19f: the dive goes into the bottle and down onto one cream square of the ship's chessboard deck */
-    const G = this.g2, y0 = G.yaw, n = this.n, E = x => .5 * x + .5 * x * x * (3 - 2 * x), dk = this.st.apple8.deck || { P: [-.735, .473, -.585], yaw: -.67, size: .0312 }, T = [dk.P[0], dk.P[2]], Ty = dk.P[1], hE = this.diveH() * dk.size;
-    const p0 = Math.atan(G.tan1), p1 = (n ? -80 : -78) * Math.PI / 180, d1 = n ? 2.8 : 3.0;
+    /* v20: the dive goes into the bottle, over the rail and down to the captain's table, where its chessboard is framed exactly as the big board will be:
+       same angle, same squares on screen, same sideways offset. The big board takes over by a dissolve while both cameras keep easing in (ovK). */
+    const G = this.g2, y0 = G.yaw, E = x => .5 * x + .5 * x * x * (3 - 2 * x), dk = this.st.apple8.deck || { P: [-.64, .58, -.5], yaw: -.67, size: .025 }, O = this.ovO();
+    const el = Math.atan2(O[0], O[1] - O[2]), dO = Math.hypot(O[0], O[1] - O[2]), pM = -el, fM = O[3], sM = this.bdx || 0;
+    const T = [dk.P[0] + Math.sin(dk.yaw) * O[2] * dk.size, dk.P[2] + Math.cos(dk.yaw) * O[2] * dk.size], Ty = dk.P[1];
+    const p0 = Math.atan(G.tan1), p1 = mx(p0, pM, .85), d1 = this.n ? 2.8 : 3.0;
     const fw = (p, y) => [-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)], at = (p, d, y) => { const f = fw(p, y); return [T[0] - d * f[0], Ty - d * f[1], T[1] - d * f[2]]; };
-    let P, pitch, yaw = y0, dd = d1;
+    let P, pitch, yaw = y0, dd = d1, fov = G.fov, shift = G.shift;
     if (u <= DU1) { const e = E(u / DU1), P1 = at(p1, d1, y0), d0 = Math.hypot(G.C[0] - T[0], G.C[1] - Ty, G.C[2] - T[1]), w = 1 - Math.pow(1 - e, 3); pitch = mx(p0, p1, e); const Po = at(pitch, mx(d0, d1, e), y0); P = G.C.map((v, i) => mx(mx(v, P1[i], e), Po[i], w * (1 - e) + e)); }
-    else { const e = E(Math.min(1, (u - DU1) / (UF - DU1))); pitch = mx(p1, -Math.PI / 2, e); yaw = mx(y0, dk.yaw, e); dd = Math.exp(mx(Math.log(d1), Math.log(hE), e)) * this.push(u); P = at(pitch, dd, yaw); }
-    return { P, pitch, yaw, d: dd };
+    else { const e = E(Math.min(1, (u - DU1) / (UF - DU1))), dM = dO * this.ovK(u) * dk.size; pitch = mx(p1, pM, e); yaw = mx(y0, dk.yaw, e); dd = Math.exp(mx(Math.log(d1), Math.log(dM), e)); fov = mx(G.fov, fM, e); shift = mx(G.shift, sM, e); P = at(pitch, dd, yaw); }
+    return { P, pitch, yaw, d: dd, fov, shift };
   }
   tiltAt(t) { const G = this.g2; if (!G) return null; const e = sm(.08, 1.58, t); let tn = mx(G.tan0, G.tan1, e); if (t > PA) tn = Math.max(-60, Math.tan(this.dive(this.au(t)).pitch)); return { e, tn, top: this.H / 2 + G.F * tn - G.Yh, topE: this.H - G.L }; }
   layout3() {
@@ -228,17 +234,13 @@ export class HomeEngine {
   }
   /* progress through the apple -> board move (0-1) from either side of the handover */
   au(t) { return t <= TH ? lin(PA, PB, t) : t < TB1 ? UF : UF + lin(TB1, TBE, t) * (1 - UF); }
-  /* the slow push while the tile fills the screen, shared by both cameras: constant speed, so the camera never stops before the pull-up */
-  push(u) { return Math.exp(-.13 * lin(UF, UP, u)); }
   /* board camera: straight down over e2, filling the screen with the square, then straight up to the overhead framing (S.camO) */
   pullCam(t) {
-    const S = this.S6, W = this.W, H = this.H, a = W / H, fq = a < 1 ? 44 : 30, th = Math.tan(fq * Math.PI / 360), u = this.au(t);
-    const hh = .42 / (th * Math.max(1, a)) * this.push(Math.min(u, UP)), x = lin(UP, 1, u), e = .3 * (1 - (1 - x) * (1 - x)) + .7 * x * x * (3 - 2 * x), O = a < 1 ? [26, 8.5, .3] : [18.5, 9.4, 0];
-    const eL = sm(.3, 1, x), L = [mx(.5, 0, eL), mx(.04, 0, eL), mx(2.5, O[2], eL)], dO = Math.hypot(O[0], O[1] - O[2]), d = Math.exp(mx(Math.log(hh), Math.log(dO), e)), el = mx(Math.PI / 2 - 1e-4, Math.atan2(O[0], O[1] - O[2]), e);
-    const C = [L[0], L[1] + d * Math.sin(el), L[2] + d * Math.cos(el)];
-    /* the board's sideways offset (bdx) rides in the projection centre during the pull, so the board render always covers the frame; at the end it hands over to the CSS shift at the same pixels */
-    const sh = (this.bdx || 0) * eL;
-    return { C, L, fov: fq, x, e, sh, c6: { x: S.Xb + C[0] * S.q, y: C[1] * S.q, z: S.Zb - C[2] * S.q, ph: el, f: H / 2 / th, cx: W / 2 + sh, cy: H / 2 } };
+    const S = this.S6, H = this.H, O = this.ovO(), fq = O[3], th = Math.tan(fq * Math.PI / 360), u = this.au(t), x = lin(UP, 1, u), e = x;
+    const L = [0, 0, O[2]], el = Math.atan2(O[0], O[1] - O[2]), d = Math.hypot(O[0], O[1] - O[2]) * this.ovK(u), C = [L[0], L[1] + d * Math.sin(el), L[2] + d * Math.cos(el)];
+    /* the board's sideways offset (bdx) rides in the projection centre until the camera rests; then it hands over to the CSS shift at the same pixels */
+    const sh = this.bdx || 0;
+    return { C, L, fov: fq, x, e, sh, c6: { x: S.Xb + C[0] * S.q, y: C[1] * S.q, z: S.Zb - C[2] * S.q, ph: el, f: H / 2 / th, cx: this.W / 2 + sh, cy: H / 2 } };
   }
   cam6(t) { return t < TBE ? this.pullCam(t).c6 : this.S6.camO; }
   ball6At() { const S = this.S6, b = S.rest; return { X: b.X, Z: b.Z, rho: (Math.hypot(.6, .05) + .1) / S.br }; }
@@ -492,7 +494,7 @@ export class HomeEngine {
     this.drawLid(bc);
     this._pk = mx(this._pk ?? 1, this._hov && t < .4 ? .8 : 1, .07); this.S(q.pupil, 'transform', `scale(${this._pk.toFixed(3)})`);
   }
-  /* one camera: pitch from the sky down to the horizon, then the tilt and dive into one cream tile */
+  /* one camera: pitch from the sky down to the horizon, then the tilt and the dive to the captain's table */
   w2(t) {
     const W = this.W, H = this.H, q = this.q2, G = this.g2, T = this.tilt; if (!q || !G || !T) return;
     const dy = T.top - T.topE;
@@ -504,7 +506,7 @@ export class HomeEngine {
     q.gulls.forEach((el, i) => { const gp = G.gulls[i]; if (!gp) return; const a = this.now * (.04 + i * .011) + i * 2.1, x = W * gp[0] + Math.sin(a) * W * .03, y = dy + H * gp[1] + Math.sin(a * 1.7) * 6, s2 = (this.n ? .3 : .34) + i * .05, fl = .7 + Math.sin(this.now * 3 + i * 1.3) * .3, dir = Math.cos(a) >= 0 ? 1 : -1;
       this.S(el, 'transform', `translate(${(x - 45).toFixed(1)}px,${(y - 20).toFixed(1)}px) scale(${(s2 * dir).toFixed(3)},${(s2 * fl).toFixed(3)})`); });
     const st = this.st.apple8, u = this.au(t), D = this.dive(u);
-    st.cam = { C: G.C, P: t > PA ? D.P : null, pitch: t > PA ? D.pitch : Math.atan(T.tn), fov: G.fov, shift: G.shift, yaw: t > PA ? D.yaw : G.yaw, ld: G.ld, near: t > PA ? cl(D.d * .25, .004, .04) : 0 }; st.peb = G.peb; st.lit = sm(2.62, 3.15, t); st.gfade = t > PA ? cl((D.d - .8) / 1.3, 0, 1) : 1; st.calm = sm(0, .12, u); /* the deck's cream squares warm to the big board's e2 (measured on screen: deck x 1.023, .934, .882) as the square fills the view, so the swap at UF is colour for colour */ st.e2k = t > PA ? sm(.3, UF, u) : 0; st.pk = t > PA ? cl((D.d / ((st.deck && st.deck.size) || .0312) - .95) / 3.3, .03, 1) : 1;
+    st.cam = { C: G.C, P: t > PA ? D.P : null, pitch: t > PA ? D.pitch : Math.atan(T.tn), fov: t > PA ? D.fov : G.fov, shift: t > PA ? D.shift : G.shift, yaw: t > PA ? D.yaw : G.yaw, ld: G.ld, near: t > PA ? cl(D.d * .25, .004, .04) : 0 }; st.peb = G.peb; st.lit = sm(2.62, 3.15, t); st.gfade = t > PA ? cl((D.d - .8) / 1.3, 0, 1) : 1; st.calm = sm(0, .12, u); st.pk = t > PA ? cl((D.d / ((st.deck && st.deck.size) || .0312) - .95) / 3.3, .03, 1) : 1;
     this.S(q.alay, 'visibility', t < TF ? 'visible' : 'hidden'); this.S(q.alay, 'opacity', (1 - sm(UF, UP, u)).toFixed(3));
   }
   w3(t) {
@@ -556,9 +558,6 @@ export class HomeEngine {
     this.S(q.world, 'transform', 'none'); this.S(q.world, 'maskImage', 'none'); this.S(q.world, 'webkitMaskImage', 'none');
     const p = lin(14.25, 16.55, t); sb.p = p; /* the pawn's top is there from the first board frame; it grows with the camera's height so it never crowds the lens */
     sb.pk = pc ? cl((pc.C[1] - .95) / 3.3, .03, 1) : 1;
-    /* sample the board's own e2 pixels once while it fills the screen, through the beach filter, so the colour the tile turns to is the board's */
-    if (pc && pc.x <= 0 && !sb.e2px) sb.probe = true;
-    if (sb.e2px && !this._e2 && this.fm3) { const m = this.fm3, c = sb.e2px.map(v => v / 255), o = [0, 1, 2].map(r => cl(m[r * 3] * c[0] + m[r * 3 + 1] * c[1] + m[r * 3 + 2] * c[2])); this._e2 = window.__e2 = { raw: sb.e2px.map(Math.round), shown: '#' + o.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase() }; }
     if (gon) { const cc = Q ? Q.c6 : this.cam6(t), cm = Object.assign({}, cc, { cx: cc.cx + q.gM });
       G18.draw({ cam: cm, S, now: this.now || 0, sky: true, w: W + 2 * q.gM, h: H, bw: q.gB[0], bh: q.gB[1] }); }
     const f = Math.min(1, p / .86) * 5;
