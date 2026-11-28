@@ -8,7 +8,8 @@ import { COMPANIES, KEEP } from "./content";
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lin = (a, b, x) => cl((x - a) / (b - a)), sm = (a, b, x) => { const t = lin(a, b, x); return t * t * (3 - 2 * t); }, mx = (a, b, t) => a + (b - a) * t;
 const EASE = 'cubic-bezier(.2,.7,.2,1)';
 export const TEND = 28.6;
-export const SPACER_VH = 2120;
+// the page ends where the timeline does (VI(TEND) = 18.55 screens of scroll, plus the first screen)
+export const SPACER_VH = 1960;
 const RANGE = [[0, 1.62], [-1, 12.87], [2.6, 14.06], [-2, -1], [2.6, 18.21], [16.6, 22.91], [21.4, 25.11], [22.9, 99]];
 const NAVT = [0, 1.0, 4.1, 13.0, 13.0, 17.5, 22.5, 24.42];
 const JUMP = { home: 0, how: 14.2, companies: 18.6, contact: 26.9 };
