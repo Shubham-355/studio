@@ -473,7 +473,7 @@ export class HomeEngine {
     this._mq = this._mq || matchMedia('(prefers-reduced-motion: reduce)'); this._rm = this.props.motion === false || this._mq.matches;
     this.mv = {}; this.m3 = 'none'; this.tilt = this.tiltAt(t); this.qstate(t); this.boardShift(t);
     for (let k = 0; k < 8; k++) { const el = this.wEl[k]; if (!el) continue; const on = t >= RANGE[k][0] && t < RANGE[k][1]; if (el._on !== on) { el._on = on; el.style.visibility = on ? 'visible' : 'hidden'; el.style.display = on ? '' : 'none'; } if (on) this['w' + (k + 1)](t); }
-    this.st.apple8.active = t < TF + .02; this.st.sandboard.active = t > 2.55 && t < 18.25; if (t >= PB && this.q1 && this.q1.near) this.S(this.q1.near, 'visibility', 'hidden'); if (t >= PB && this.q2 && this.q2.skycl) this.S(this.q2.skycl, 'visibility', 'hidden'); if (this.q5 && !(this.wEl[4] && this.wEl[4]._on)) [this.q5.bgl, this.q5.g18, this.q5.f18].forEach(el => this.S(el, 'visibility', 'hidden')); this.drawBall(t); this.st.roomqueen.active = t > 21.3 && t < 25.2; this.st.arcade8.active = t > 16.55 && t < 22.95;
+    this.st.apple8.active = t < TF + .02; this.st.arcade8.active = t < 23.1; this.st.roomqueen.active = t > 20.2 && t < 25.3; this.st.sandboard.active = t > 2.55 && t < 18.25; if (t >= PB && this.q1 && this.q1.near) this.S(this.q1.near, 'visibility', 'hidden'); if (t >= PB && this.q2 && this.q2.skycl) this.S(this.q2.skycl, 'visibility', 'hidden'); if (this.q5 && !(this.wEl[4] && this.wEl[4]._on)) [this.q5.bgl, this.q5.g18, this.q5.f18].forEach(el => this.S(el, 'visibility', 'hidden')); this.drawBall(t); this.st.roomqueen.active = t > 21.3 && t < 25.2; this.st.arcade8.active = t > 16.55 && t < 22.95;
     this.carry(t); this.copy(t); this.ui(t); this.mounts(t); this.drive();
   }
 
@@ -872,7 +872,7 @@ export class HomeEngine {
       this.S(el, 'visibility', 'visible'); this.S(el, 'transform', `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) scale(${(p[2] * p[3]).toFixed(3)},${p[2].toFixed(3)})`); this.S(el, 'filter', p[2] > 2.2 ? `blur(${((p[2] - 2.2) * 1.5).toFixed(1)}px)` : 'none');
       const cs = el.children; if (cs[0]) this.S(cs[0], 'visibility', up ? 'visible' : 'hidden'); if (cs[1]) this.S(cs[1], 'visibility', up ? 'hidden' : 'visible'); });
     const wc = this.q7 && this.q7.wincam; if (wc) { const v = t >= 21.4 && t < 25.1 && this.cam7; let wo = 1; if (v && t < 22.9) { const g = this.gap, w = this.win; if (g && w) { const ia = Math.max(0, Math.min(w[2], g[2]) - Math.max(w[0], g[0])) * Math.max(0, Math.min(w[3], g[3]) - Math.max(w[1], g[1])); wo = ia > 0 ? 1 : 0; } else wo = 0; }
-      { const sk = this.q7.winsky || (this.q7.winsky = this.$('[data-winsky]')), u = Math.max(0, Math.min(1, (t - 24.1) / .35)); if (sk) this.S(sk, 'opacity', (1 - u * u * (3 - 2 * u)).toFixed(3)); } this.S(wc, 'visibility', t >= 20.6 && t < 25.6 ? 'visible' : 'hidden'); this.S(wc, 'opacity', (v ? wo : 0).toFixed(3)); this.S(wc, 'willChange', 'transform,opacity'); if (v) { this.S(wc, 'transform', this.cam7); wc.parentElement.style.clipPath = this.wEl[6].style.clipPath; } }
+      { const sk = this.q7.winsky || (this.q7.winsky = this.$('[data-winsky]')), u = Math.max(0, Math.min(1, (t - 24.1) / .35)); if (sk) this.S(sk, 'opacity', (1 - u * u * (3 - 2 * u)).toFixed(3)); } this.S(wc, 'visibility', t >= 20.6 && t < 25.6 ? 'visible' : 'hidden'); this.S(wc, 'opacity', (v ? wo : 0).toFixed(3)); if (v) { this.S(wc, 'transform', this.cam7); wc.parentElement.style.clipPath = this.wEl[6].style.clipPath; } }
   }
   introK() { if (!this._introT0) return 0; return lin(0, 1.6, (performance.now() - this._introT0) / 1000); }
   /* text reveal: headline lines rise 12px and fade in over 600ms, 80ms apart; body and labels fade 150ms after the last line; out plays the same in reverse */
@@ -932,8 +932,8 @@ export class HomeEngine {
     if (!window.Scene3D || this._nogl || this.state.loader) return;
     // At the very top the apple is still hidden behind the eye: build it once the page has settled, or as soon as the reader scrolls.
     if (!this._glReady) { if (t < .02 && !this._moving) { if (!this._glIdle) { const go = () => { this._glReady = true; }; this._glIdle = window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1000); } return; } this._glReady = true; }
-    /* the arcade holds the doorway the room is seen through, so it stays built through the room: scrolling back up, the walk out of the door never waits on a rebuild */
-    const M = [['apple8', -1, TF + .05], ['sandboard', 2.55, 18.3], ['arcade8', 15.9, 24.6], ['roomqueen', 20.4, 25.2]];
+    /* the arcade (the doorway the room is seen through) and the room's queen stay built to the end of the page once built, drawing nothing off stage, so scrolling back up never waits on a rebuild */
+    const M = [['apple8', -1, TF + .05], ['sandboard', 2.55, 18.3], ['arcade8', 15.9, 99], ['roomqueen', 20.4, 99]];
     // A scene also builds early, or stays, while the page is still (a reader pausing on a headline) within 2 of either end,
     // so its WebGL setup never lands mid-scroll in either direction (scrolling back up into a released scene flashed its bare background).
     M.forEach(([k, a, b]) => { const el = this.m3d[k]; if (!el) return; const still = !this._moving;
