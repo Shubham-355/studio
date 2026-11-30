@@ -805,7 +805,7 @@ export class HomeEngine {
     const W = this.W, H = this.H, q = this.q7; if (!q) return;
     { const key = W + 'x' + H + (document.fonts ? document.fonts.status : ''); if (q._k5 !== key && this.fitK5(q) !== false) q._k5 = key; }
     const g = this.gap, d6 = this.d6;
-    this.room7(q, t < 22.9 && !!this.st.arcade8.roomOK);
+    this.room7(q, t < 22.9 && !!this.st.arcade8.roomOK && !!(this.m3d.arcade8 && this.m3d.arcade8._sc));
     if (t < 22.9) {
       this.leafB(t);
       q.world.style.clipPath = g && this.gapPoly ? this.gapPoly : 'polygon(0 0,0 0,0 0)'; if (!g || !d6) return;
@@ -871,7 +871,7 @@ export class HomeEngine {
     this.dvEls.forEach((el, k) => { const p = this.dovePos(k, t); if (!p) { this.S(el, 'visibility', 'hidden'); [...el.children].forEach(c => this.S(c, 'visibility', 'hidden')); return; } const up = ((this.now * 7 + k * .37) | 0) % 2;
       this.S(el, 'visibility', 'visible'); this.S(el, 'transform', `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) scale(${(p[2] * p[3]).toFixed(3)},${p[2].toFixed(3)})`); this.S(el, 'filter', p[2] > 2.2 ? `blur(${((p[2] - 2.2) * 1.5).toFixed(1)}px)` : 'none');
       const cs = el.children; if (cs[0]) this.S(cs[0], 'visibility', up ? 'visible' : 'hidden'); if (cs[1]) this.S(cs[1], 'visibility', up ? 'hidden' : 'visible'); });
-    const wc = this.q7 && this.q7.wincam; if (wc) { const v = t >= 21.4 && t < 25.1 && this.cam7; let wo = 1; if (v && t < 22.9) { const g = this.gap, w = this.win; if (g && w) { const ia = Math.max(0, Math.min(w[2], g[2]) - Math.max(w[0], g[0])) * Math.max(0, Math.min(w[3], g[3]) - Math.max(w[1], g[1])), wa = Math.max(1, (w[2] - w[0]) * (w[3] - w[1])); wo = ia / wa > .995 || (!this.n && t >= 22.3 && ia > 0) ? 1 : 0; } else wo = 0; }
+    const wc = this.q7 && this.q7.wincam; if (wc) { const v = t >= 21.4 && t < 25.1 && this.cam7; let wo = 1; if (v && t < 22.9) { const g = this.gap, w = this.win; if (g && w) { const ia = Math.max(0, Math.min(w[2], g[2]) - Math.max(w[0], g[0])) * Math.max(0, Math.min(w[3], g[3]) - Math.max(w[1], g[1])); wo = ia > 0 ? 1 : 0; } else wo = 0; }
       { const sk = this.q7.winsky || (this.q7.winsky = this.$('[data-winsky]')), u = Math.max(0, Math.min(1, (t - 24.1) / .35)); if (sk) this.S(sk, 'opacity', (1 - u * u * (3 - 2 * u)).toFixed(3)); } this.S(wc, 'visibility', t >= 20.6 && t < 25.6 ? 'visible' : 'hidden'); this.S(wc, 'opacity', (v ? wo : 0).toFixed(3)); this.S(wc, 'willChange', 'transform,opacity'); if (v) { this.S(wc, 'transform', this.cam7); wc.parentElement.style.clipPath = this.wEl[6].style.clipPath; } }
   }
   introK() { if (!this._introT0) return 0; return lin(0, 1.6, (performance.now() - this._introT0) / 1000); }
@@ -932,17 +932,18 @@ export class HomeEngine {
     if (!window.Scene3D || this._nogl || this.state.loader) return;
     // At the very top the apple is still hidden behind the eye: build it once the page has settled, or as soon as the reader scrolls.
     if (!this._glReady) { if (t < .02 && !this._moving) { if (!this._glIdle) { const go = () => { this._glReady = true; }; this._glIdle = window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1000); } return; } this._glReady = true; }
-    const M = [['apple8', -1, TF + .05], ['sandboard', 2.55, 18.3], ['arcade8', 15.9, 23.0], ['roomqueen', 20.4, 25.2]];
+    /* the arcade holds the doorway the room is seen through, so it stays built through the room: scrolling back up, the walk out of the door never waits on a rebuild */
+    const M = [['apple8', -1, TF + .05], ['sandboard', 2.55, 18.3], ['arcade8', 15.9, 24.6], ['roomqueen', 20.4, 25.2]];
     // A scene also builds early, or stays, while the page is still (a reader pausing on a headline) within 2 of either end,
     // so its WebGL setup never lands mid-scroll in either direction (scrolling back up into a released scene flashed its bare background).
     M.forEach(([k, a, b]) => { const el = this.m3d[k]; if (!el) return; const still = !this._moving;
       const on = el._sc ? t > a - 2.2 && t < b + 2.2 : (t > a - .5 || (still && t > a - 2)) && (t < b + .3 || (still && t < b + 2));
       if (on && !el._sc) el._sc = window.Scene3D.mount(el, k, () => this.st[k]).catch(e => { console.warn('3d ' + k + ': ' + (e && (e.message || e.type) || e)); return null; });
-      else if (!on && el._sc) { const p = el._sc; el._sc = null; p.then(s => s && s.dispose()); } });
+      else if (!on && el._sc) { const p = el._sc; el._sc = null; if (this.st[k]) this.st[k].roomOK = false; p.then(s => s && s.dispose()); } });
   }
   // The engine renders every 3D scene from its own loop (sandboard and arcade8 share one camera), so frame times cover all of them.
   drive() { for (const k of ['apple8', 'sandboard', 'arcade8', 'roomqueen']) { const el = this.m3d[k]; if (el && el._sc && el.__frame) try { el.__frame(); } catch (e) { if (!this._derr) { this._derr = 1; console.warn('3d frame ' + k + ': ' + (e && e.message)); } } } }
-  disposeAll() { this.$$('[data-3d]').forEach(el => { if (el._sc) { const p = el._sc; el._sc = null; p.then(s => s && s.dispose()); } }); }
+  disposeAll() { this.$$('[data-3d]').forEach(el => { if (el._sc) { const p = el._sc; el._sc = null; p.then(s => s && s.dispose()); } }); if (this.st.arcade8) this.st.arcade8.roomOK = false; }
 
   /* ---------- loader / blink ---------- */
   runLoader() {
