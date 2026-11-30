@@ -415,6 +415,9 @@ export class HomeEngine {
     const idle = (f, urgent) => window.requestIdleCallback ? requestIdleCallback(f, urgent ? { timeout: 100 } : undefined) : setTimeout(f, urgent ? 16 : 120);
     const nearest = lane => { const cur = this.worldAt(this.t || 0); let bi = -1, bd = 99; this.pq.forEach((j, i) => { if (!!j.rm !== lane) return; const d = Math.abs(j.w - cur) + (j.w < cur ? .5 : 0); if (d < bd) { bd = d; bi = i; } }); return [bi, bd]; };
     const show = cv => { const wd = cv.closest('[data-world]'), hid = wd && wd.style.display === 'none'; if (hid) wd.style.display = ''; return () => { if (hid) wd.style.display = 'none'; }; };
+    // A plate that lands while its world is on screen fades in instead of popping (only when a visitor outruns the painter).
+    const landed = cv => { if (this.state.loader || this.red()) return; const wd = cv.closest('[data-world]'); if (wd && (wd.style.display === 'none' || wd.style.visibility === 'hidden')) return;
+      const r = cv.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) cv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); };
     const done = () => { if (!this.pq.length && window.Scene3D && !this._nogl) window.Scene3D.load(); };
     // Worker lane: one plate at a time, nearest world first. A plate the worker cannot paint drops back to the main lane.
     const remoteStep = () => {
@@ -423,7 +426,7 @@ export class HomeEngine {
       const j = this.pq.splice(bi, 1)[0], cv = j.cv, back = show(cv), cw = cv.offsetWidth, ch = cv.offsetHeight, [fn, args] = j.rm(cv); back();
       paintRemote(cv, fn, args, cw, ch).then(ok => {
         if (token !== this._pt) return;
-        if (ok) cv._pv = (cv._pv || 0) + 1; else { j.rm = null; this.pq.push(j); idle(step, true); }
+        if (ok) { cv._pv = (cv._pv || 0) + 1; landed(cv); } else { j.rm = null; this.pq.push(j); idle(step, true); }
         remoteStep();
       });
     };
@@ -434,7 +437,7 @@ export class HomeEngine {
       const j = this.pq.splice(bi, 1)[0], cv = j.cv;
       cv.getBoundingClientRect = () => ({ width: cv.offsetWidth, height: cv.offsetHeight, left: 0, top: 0, right: cv.offsetWidth, bottom: cv.offsetHeight });
       const wd = cv.closest('[data-world]'), hid = wd && wd.style.display === 'none'; if (hid) wd.style.display = '';
-      try { j.fn(cv); cv._pv = (cv._pv || 0) + 1; } catch (e) { cv._pf = 1; console.warn('paint ' + (cv.dataset.paint || '') + ': ' + (e && e.message || String(e))); } delete cv.getBoundingClientRect; if (hid) wd.style.display = 'none';
+      try { j.fn(cv); cv._pv = (cv._pv || 0) + 1; landed(cv); } catch (e) { cv._pf = 1; console.warn('paint ' + (cv.dataset.paint || '') + ': ' + (e && e.message || String(e))); } delete cv.getBoundingClientRect; if (hid) wd.style.display = 'none';
       const [nb, nd] = nearest(false);
       if (nb >= 0) idle(step, nd <= 1.5); else done();
     };
@@ -748,7 +751,7 @@ export class HomeEngine {
     if (!el._k) { el._k = { lsh: el.querySelector('[data-lsh]'), lsh2: el.querySelector('[data-lsh2]'), ldk: el.querySelector('[data-ldk]') }; this.paintDoor(el.querySelector('[data-leafcv]')); }
     this.S(el, 'visibility', 'visible'); this.S(el, 'transform', this.h3d(480, 944, lq));
     const K = el._k, sh = (1 - sm(0, .35, sw)).toFixed(3); this.S(K.lsh, 'opacity', sh); this.S(K.lsh2, 'opacity', sh); this.S(K.ldk, 'opacity', (.06 + .3 * sm(0, .6, sw)).toFixed(3)); }
-  room7(q, on) { if (q._r7 === on) return; q._r7 = on; if (q.rcv) q.rcv.style.visibility = on ? 'hidden' : ''; q.world.style.background = on ? 'transparent' : '#E6DCCB';
+  room7(q, on) { if (q._r7 === on) return; q._r7 = on; if (q.rcv) { q.rcv.style.willChange = 'opacity'; q.rcv.style.opacity = on ? '0' : ''; } q.world.style.background = on ? 'transparent' : '#E6DCCB';
     if (!on && q.lay) q.lay.forEach(([el]) => { this.S(el, 'translate', 'none'); this.S(el, 'scale', 'none'); }); }
   leafB() { const q = this.q7; if (!q || !q.leafB) return; const on = false; this.S(q.leafBw, 'visibility', on ? 'visible' : 'hidden'); if (!on) return;
     if (!this._lqB) { const z = pathc(99), pj = this.proj6({ C: [0, 1, z], L: [0, 1, z + 1], fov: this.fovW, oy: .06 }); this._lqB = this.leafQuad((x, y, zz) => { const p = pj(x, y, zz); return p[2] > .02 ? p : null; }, DSW); }
@@ -869,7 +872,7 @@ export class HomeEngine {
       this.S(el, 'visibility', 'visible'); this.S(el, 'transform', `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) scale(${(p[2] * p[3]).toFixed(3)},${p[2].toFixed(3)})`); this.S(el, 'filter', p[2] > 2.2 ? `blur(${((p[2] - 2.2) * 1.5).toFixed(1)}px)` : 'none');
       const cs = el.children; if (cs[0]) this.S(cs[0], 'visibility', up ? 'visible' : 'hidden'); if (cs[1]) this.S(cs[1], 'visibility', up ? 'hidden' : 'visible'); });
     const wc = this.q7 && this.q7.wincam; if (wc) { const v = t >= 21.4 && t < 25.1 && this.cam7; let wo = 1; if (v && t < 22.9) { const g = this.gap, w = this.win; if (g && w) { const ia = Math.max(0, Math.min(w[2], g[2]) - Math.max(w[0], g[0])) * Math.max(0, Math.min(w[3], g[3]) - Math.max(w[1], g[1])), wa = Math.max(1, (w[2] - w[0]) * (w[3] - w[1])); wo = ia / wa > .995 || (!this.n && t >= 22.3 && ia > 0) ? 1 : 0; } else wo = 0; }
-      this.S(wc, 'opacity', wo.toFixed(3)); { const sk = this.q7.winsky || (this.q7.winsky = this.$('[data-winsky]')), u = Math.max(0, Math.min(1, (t - 24.1) / .35)); if (sk) this.S(sk, 'opacity', (1 - u * u * (3 - 2 * u)).toFixed(3)); } this.S(wc, 'visibility', v && wo > 0 ? 'visible' : 'hidden'); if (v) { this.S(wc, 'transform', this.cam7); wc.parentElement.style.clipPath = this.wEl[6].style.clipPath; } }
+      { const sk = this.q7.winsky || (this.q7.winsky = this.$('[data-winsky]')), u = Math.max(0, Math.min(1, (t - 24.1) / .35)); if (sk) this.S(sk, 'opacity', (1 - u * u * (3 - 2 * u)).toFixed(3)); } this.S(wc, 'visibility', t >= 20.6 && t < 25.6 ? 'visible' : 'hidden'); this.S(wc, 'opacity', (v ? wo : 0).toFixed(3)); this.S(wc, 'willChange', 'transform,opacity'); if (v) { this.S(wc, 'transform', this.cam7); wc.parentElement.style.clipPath = this.wEl[6].style.clipPath; } }
   }
   introK() { if (!this._introT0) return 0; return lin(0, 1.6, (performance.now() - this._introT0) / 1000); }
   /* text reveal: headline lines rise 12px and fade in over 600ms, 80ms apart; body and labels fade 150ms after the last line; out plays the same in reverse */
