@@ -932,8 +932,8 @@ export class HomeEngine {
     if (!window.Scene3D || this._nogl || this.state.loader) return;
     // At the very top the apple is still hidden behind the eye: build it once the page has settled, or as soon as the reader scrolls.
     if (!this._glReady) { if (t < .02 && !this._moving) { if (!this._glIdle) { const go = () => { this._glReady = true; }; this._glIdle = window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1000); } return; } this._glReady = true; }
-    /* the arcade (the doorway the room is seen through) and the room's queen stay built to the end of the page once built, drawing nothing off stage, so scrolling back up never waits on a rebuild */
-    const M = [['apple8', -1, TF + .05], ['sandboard', 2.55, 18.3], ['arcade8', 15.9, 99], ['roomqueen', 20.4, 99]];
+    /* every scene stays built to the end of the page once built, drawing nothing off stage (st.active), so scrolling back up never waits on a rebuild */
+    const M = [['apple8', -1, 99], ['sandboard', 2.55, 99], ['arcade8', 15.9, 99], ['roomqueen', 20.4, 99]];
     // A scene also builds early, or stays, while the page is still (a reader pausing on a headline) within 2 of either end,
     // so its WebGL setup never lands mid-scroll in either direction (scrolling back up into a released scene flashed its bare background).
     M.forEach(([k, a, b]) => { const el = this.m3d[k]; if (!el) return; const still = !this._moving;
