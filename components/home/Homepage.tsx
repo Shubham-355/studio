@@ -110,7 +110,7 @@ export default function Homepage({ studioName, motion = true, notes = false }: {
       if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey || stateRef.current.menu) return;
       const list = stops(), i = list.indexOf(document.activeElement as HTMLElement);
       const next = list[i < 0 ? (e.shiftKey ? list.length - 1 : 0) : i + (e.shiftKey ? -1 : 1)];
-      if (!next) return; // past either end: leave the page as usual
+      if (!next) return;
       e.preventDefault();
       cancelAnimationFrame(pending);
       const t = momentOf(next);
