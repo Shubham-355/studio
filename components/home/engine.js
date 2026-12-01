@@ -893,7 +893,8 @@ export class HomeEngine {
       const on = v > .5;
       if (!b.seq || (b.k === 0 && on && !b.on)) { if (on || !b.seq) this.seqOf(b); }
       b.on = on; const k0 = b.k; b.k = cl(b.k + (on ? dt : -dt * 2.5), 0, b.T);
-      if (Math.abs(v - b.v) >= .003 || (v === 0) !== (b.v === 0) || (v === 1) !== (b.v === 1)) b.el.style.opacity = sm(0, .45, v).toFixed(3); b.v = v;
+      // a company card's box fades in with its text, so it is never an empty white panel
+      const op = sm(0, .45, v) * (/^card/.test(b.id || '') ? cl(b.k / 260) : 1); if (Math.abs(op - (b.op ?? -1)) >= .003 || (op === 0) !== (b.op === 0) || (op === 1) !== (b.op === 1)) { b.el.style.opacity = op.toFixed(3); b.op = op; } b.v = v;
       const vis = v > 0 && (b.k > 0 || on);
       if (b._vis !== vis) { b._vis = vis; b.el.style.visibility = vis ? 'visible' : 'hidden'; }
       b.el.style.pointerEvents = on && b.k > b.T * .5 ? 'auto' : 'none';
