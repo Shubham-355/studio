@@ -279,10 +279,10 @@ export class HomeEngine {
   layout8() {
     const W = this.W, H = this.H, n = this.n, w8 = this.wEl[7], P = window.Painter; if (!w8) return;
     const rx = n ? W * .28 : Math.min(W * .17, 260);
-    const g = this.g8 = { cx: n ? W * .7 : W * .72, cy: n ? H * .22 : H * .42, rx, ry: rx * .82, ks: n ? Math.min(.58, H / 1300) : Math.min(1.4, H / 700), mx: n ? .2 : .3 };
+    const g = this.g8 = { cx: n ? W * .7 : W * .72, cy: n ? H * .22 : H * .42, rx, ry: rx * .82, ks: n ? Math.min(.58, H / 1300) : Math.min(1.4, H / 700), mx: n ? .42 : .3 };
     this.ctear = this.ctear && this.ctear.fib ? this.ctear : P.ragged6(29);
-    const ms = n ? 96 : 150, moon = this.$('[data-moon]', w8); if (moon) Object.assign(moon.style, { width: ms + 'px', height: ms + 'px' });
-    this.moon0 = [W * g.mx - ms / 2, H * (n ? .1 : .2) - ms / 2];
+    const ms = n ? 72 : 150, moon = this.$('[data-moon]', w8); if (moon) Object.assign(moon.style, { width: ms + 'px', height: ms + 'px' });
+    this.moon0 = [W * g.mx - ms / 2, H * (n ? .095 : .2) - ms / 2];
     // moonlit cloud cards over the night sea: a band on the horizon, a mid layer and a near one
     const NC = this.pal().night, hz8 = H * .62;
     this.decks.n8 = [
