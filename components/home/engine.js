@@ -799,7 +799,7 @@ export class HomeEngine {
   fitK5(q) { const w = this.win0, els = q.world.querySelectorAll('[data-keep]'); if (!els.length || !w) return; let ok = true;
     KEEP.forEach((kk, i) => { const el = els[i]; if (!el || (this.n && kk.n !== '05')) return; if (el.dataset.y0 == null) el.dataset.y0 = el.style.top; el.style.top = el.dataset.y0;
       const y = el.offsetTop, h = el.offsetHeight, x = el.offsetLeft, hw = el.offsetWidth / 2; if (!h) { ok = false; return; }
-      const need = w[3] + 14 + 12 + 24 + 12, top = y - h; if (x + hw > w[0] - 52 && x - hw < w[2] + 52 && top < need) el.style.top = (y + need - top) + 'px'; });
+      const need = w[3] + 26, top = y - h; if (x + hw > w[0] - 52 && x - hw < w[2] + 52 && top < need) el.style.top = (y + need - top) + 'px'; });
     q.lay = null; return ok; }
   w7(t) {
     const W = this.W, H = this.H, q = this.q7; if (!q) return;
