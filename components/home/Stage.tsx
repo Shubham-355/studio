@@ -13,39 +13,96 @@ type Props = {
   onFounder: (i: number, on: boolean) => void;
 };
 
-const pawnClip = "polygon(50% 0,70% 14%,64% 34%,80% 90%,100% 100%,0 100%,20% 90%,36% 34%,30% 14%)";
-const pawnBody = "linear-gradient(90deg,#B8A88E,#F4EDDD 45%,#B8A88E)";
-
+/* the six things the founder keeps, drawn as small painted objects (SVG, warm side light from the upper left) */
 function KeepObject({ kind }: { kind: Keep["kind"] }) {
-  const shadow = "5px 8px 12px rgba(40,24,16,.45)";
+  const shadow = { filter: "drop-shadow(5px 8px 7px rgba(40,24,16,.42))" };
   switch (kind) {
     case "book":
-      return <div style={{ width: 62, height: 80, background: "linear-gradient(90deg,#123A40 0 16%,#2F6F7A 16% 100%)", boxShadow: shadow, transform: "skewY(-5deg)" }} />;
+      return (
+        <svg width="74" height="92" viewBox="0 0 74 92" style={shadow} aria-hidden>
+          <path d="M14 8 L66 4 L68 82 L16 88 Z" fill="#F3EBDA" />
+          <path d="M16 86 L66 80 L66 83 L16 89 Z" fill="#D8CBB2" />
+          {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M17 ${84.6 - i * 0.9} L66 ${79 - i * 0.9}`} stroke="#CDBFA4" strokeWidth=".5" />)}
+          <path d="M8 10 L58 6 L60 84 L10 90 Z" fill="#2F6F7A" />
+          <path d="M8 10 L16 9.4 L18 89 L10 90 Z" fill="#123A40" />
+          <path d="M12 9.6 L13.5 89.6" stroke="#5E9C8E" strokeWidth="1" opacity=".6" />
+          <path d="M22 26 L50 24 M22 30 L44 28.6" stroke="#E8C77A" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="36" cy="52" r="7" fill="none" stroke="#E8C77A" strokeWidth="1.4" />
+          <path d="M8 10 L58 6" stroke="#5E9C8E" strokeWidth="1" />
+          <path d="M44 6.8 L44 0 L48 3 L52 0 L52 6.4" fill="#A8242A" />
+        </svg>
+      );
     case "box":
-      return <div style={{ width: 86, height: 58, background: "linear-gradient(180deg,#B0654A,#8C4A32)", borderTop: "9px solid #C98E4E", boxShadow: shadow }} />;
+      return (
+        <svg width="96" height="76" viewBox="0 0 96 76" style={shadow} aria-hidden>
+          <path d="M6 22 L66 22 L66 74 L6 74 Z" fill="#9C5A3E" />
+          <path d="M66 22 L90 12 L90 62 L66 74 Z" fill="#7A4430" />
+          <path d="M6 22 L30 12 L90 12 L66 22 Z" fill="#C98E4E" />
+          <path d="M33 22 L57 12 L60 12 L36 22 Z" fill="#E7C08A" />
+          <path d="M34 22 L36 22 L36 74 L34 74 Z" fill="#B8814E" />
+          {[0, 1, 2].map((i) => <rect key={i} x={12 + i * 6} y={56 - i * 9} width="44" height="7" rx="1" fill={["#F4EDDD", "#E8DCC4", "#F7F1E5"][i]} opacity=".92" transform={`rotate(${[-2, 1.5, -1][i]} 34 ${60 - i * 9})`} />)}
+          <rect x="16" y="32" width="18" height="10" rx="1.5" fill="#F4EDDD" />
+          <path d="M19 35 L31 35 M19 38 L27 38" stroke="#A8242A" strokeWidth="1.2" />
+        </svg>
+      );
     case "screen":
       return (
-        <div style={{ width: 78, height: 56, border: "5px solid #1B1D24", background: "linear-gradient(180deg,#FBF6EA,#E6DCCB)", display: "flex", flexDirection: "column", gap: 4, padding: 6, boxShadow: "0 0 24px rgba(243,230,200,.7)" }}>
-          <div style={{ height: 5, background: "#A8242A", width: "40%" }} />
-          <div style={{ height: 4, background: "#C9BCA8" }} />
-          <div style={{ height: 4, background: "#C9BCA8", width: "70%" }} />
-        </div>
+        <svg width="104" height="84" viewBox="0 0 104 84" style={{ filter: "drop-shadow(0 0 12px rgba(243,230,200,.55)) drop-shadow(5px 8px 7px rgba(40,24,16,.4))" }} aria-hidden>
+          <rect x="10" y="4" width="84" height="56" rx="4" fill="#1B1D24" />
+          <rect x="15" y="9" width="74" height="46" rx="1.5" fill="#FBF6EA" />
+          <rect x="15" y="9" width="74" height="7" fill="#EFE5D2" />
+          <circle cx="20" cy="12.5" r="1.4" fill="#A8242A" /><circle cx="25" cy="12.5" r="1.4" fill="#C98E4E" /><circle cx="30" cy="12.5" r="1.4" fill="#5E9C8E" />
+          <rect x="21" y="21" width="26" height="4" rx="1" fill="#A8242A" />
+          <rect x="21" y="29" width="40" height="2.4" rx="1" fill="#C9BCA8" /><rect x="21" y="34" width="32" height="2.4" rx="1" fill="#C9BCA8" />
+          <path d="M60 50 L66 42 L72 46 L80 34 L84 38" fill="none" stroke="#2F6F7A" strokeWidth="1.6" strokeLinejoin="round" />
+          <rect x="21" y="42" width="18" height="7" rx="3.5" fill="#2F6F7A" />
+          <path d="M4 62 L100 62 L96 70 L8 70 Z" fill="#2A2C33" />
+          <path d="M44 62 L60 62 L58 64.5 L46 64.5 Z" fill="#14161B" />
+          <path d="M8 70 L96 70" stroke="#14161B" strokeWidth="1" />
+        </svg>
       );
     case "scroll":
-      return <div style={{ width: 96, height: 28, borderRadius: 14, background: "linear-gradient(180deg,#FBF6EA,#C9B797)", boxShadow: "5px 8px 12px rgba(40,24,16,.4)" }} />;
+      return (
+        <svg width="110" height="46" viewBox="0 0 110 46" style={shadow} aria-hidden>
+          <rect x="14" y="10" width="82" height="28" rx="2" fill="#F1E7D3" />
+          {[0, 1, 2, 3].map((i) => <path key={i} d={`M24 ${17 + i * 5} L${40 + ((i * 17) % 30)} ${17 + i * 5}`} stroke={i % 2 ? "#5E9C8E" : "#7A5A44"} strokeWidth="1.6" strokeLinecap="round" />)}
+          {[0, 1, 2].map((i) => <path key={i} d={`M${46 + ((i * 11) % 14)} ${22 + i * 5} L${76 - i * 4} ${22 + i * 5}`} stroke="#A8242A" strokeWidth="1.4" strokeLinecap="round" opacity=".8" />)}
+          <rect x="4" y="4" width="14" height="40" rx="7" fill="#E5D6B8" /><ellipse cx="11" cy="24" rx="4" ry="18" fill="#D2C09C" />
+          <rect x="92" y="4" width="14" height="40" rx="7" fill="#E5D6B8" /><ellipse cx="99" cy="24" rx="4" ry="18" fill="#C9B590" />
+          <path d="M11 2 L11 6 M11 42 L11 46 M99 2 L99 6 M99 42 L99 46" stroke="#5A3A26" strokeWidth="3" strokeLinecap="round" />
+          <path d="M48 38 L54 46 L58 38" fill="#A8242A" />
+        </svg>
+      );
     case "dome":
       return (
-        <div style={{ position: "relative", width: 72, height: 86, borderRadius: "36px 36px 4px 4px", border: "1.5px solid rgba(255,255,255,.8)", background: "radial-gradient(circle at 34% 28%,rgba(255,255,255,.55),rgba(255,255,255,.06) 40%)", boxShadow: "0 10px 0 -4px #6E4B34" }}>
-          <div style={{ position: "absolute", left: 14, top: 34, width: 44, height: 22, borderRadius: 12, background: "#F6F1E7", boxShadow: "10px -8px 0 -2px #F6F1E7,-6px -4px 0 -4px #F1E3D3" }} />
-        </div>
+        <svg width="84" height="100" viewBox="0 0 84 100" aria-hidden>
+          <ellipse cx="42" cy="92" rx="38" ry="6" fill="rgba(40,24,16,.3)" />
+          <rect x="4" y="84" width="76" height="9" rx="2" fill="#6E4B34" /><rect x="4" y="84" width="76" height="2.5" rx="1" fill="#8A6040" />
+          <path d="M8 84 L8 40 A34 34 0 0 1 76 40 L76 84 Z" fill="rgba(214,230,238,.22)" />
+          <g>
+            <circle cx="30" cy="62" r="11" fill="#F6F1E7" /><circle cx="44" cy="56" r="14" fill="#FBF8F2" /><circle cx="56" cy="64" r="10" fill="#F1E3D3" /><rect x="22" y="62" width="44" height="12" rx="6" fill="#F6F1E7" />
+            <path d="M24 74 L64 74" stroke="#D9C7B4" strokeWidth="2" strokeLinecap="round" />
+            {[0, 1, 2].map((i) => <path key={i} d={`M${32 + i * 10} 78 l-2 6`} stroke="#8FB0D8" strokeWidth="1.4" strokeLinecap="round" />)}
+          </g>
+          <path d="M8 84 L8 40 A34 34 0 0 1 76 40 L76 84" fill="none" stroke="rgba(255,255,255,.85)" strokeWidth="1.5" />
+          <path d="M16 44 A26 26 0 0 1 34 14" fill="none" stroke="rgba(255,255,255,.9)" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="42" cy="5" r="3.5" fill="#C9973A" />
+        </svg>
       );
     case "pawns":
       return (
-        <div style={{ display: "flex", gap: 6, alignItems: "flex-end" }}>
-          <div style={{ width: 20, height: 34, background: `radial-gradient(circle at 50% 22%,#F7F1E5 0 7px,transparent 7.5px),${pawnBody}`, clipPath: pawnClip }} />
-          <div style={{ width: 24, height: 40, background: pawnBody, clipPath: pawnClip }} />
-          <div style={{ width: 20, height: 34, background: pawnBody, clipPath: pawnClip }} />
-        </div>
+        <svg width="80" height="60" viewBox="0 0 80 60" style={shadow} aria-hidden>
+          <defs>
+            <linearGradient id="kpw" x1="0" x2="1"><stop offset="0" stopColor="#B8A88E" /><stop offset=".45" stopColor="#F4EDDD" /><stop offset="1" stopColor="#A8977C" /></linearGradient>
+          </defs>
+          {[[14, 1], [40, 1.2], [64, 1]].map(([x, k], i) => (
+            <g key={i} transform={`translate(${x} ${58 - 46 * k}) scale(${k})`}>
+              <path d="M-10 46 L10 46 L9 42 L5 40 L6 37 L3 35 L2.2 22 L5 20 L5 18 L-5 18 L-5 20 L-2.2 22 L-3 35 L-6 37 L-5 40 L-9 42 Z" fill="url(#kpw)" />
+              <circle cx="0" cy="11" r="7" fill="url(#kpw)" />
+              <path d="M-10 46 L10 46" stroke="#8E7C63" strokeWidth="1" />
+            </g>
+          ))}
+        </svg>
       );
   }
 }
