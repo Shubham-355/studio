@@ -7,6 +7,8 @@ import { COMPANIES, KEEP } from "./content";
 
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lin = (a, b, x) => cl((x - a) / (b - a)), sm = (a, b, x) => { const t = lin(a, b, x); return t * t * (3 - 2 * t); }, mx = (a, b, t) => a + (b - a) * t;
 const EASE = 'cubic-bezier(.2,.7,.2,1)';
+/* the phone layout: narrow screens, and portrait tablets (a tall screen frames the scenes the way a phone does) */
+export const isNarrow = (w = innerWidth, h = innerHeight) => w < 820 || (w < 1100 && w / h < .85);
 export const TEND = 28.6;
 // the page ends where the timeline does (VI(TEND) = 18.55 screens of scroll, plus the first screen)
 export const SPACER_VH = 1960;
@@ -64,7 +66,7 @@ export class HomeEngine {
   start() {
     if (this.q('noloader') || this.q('t') || this.q('at')) this.setState({ loader: false });
     const nq = this.q('notes'); if (nq != null) this.setState({ notes: nq === '1' });
-    this._onResize = () => { const n = innerWidth < 820; if (n !== this.state.narrow) { this.setState({ narrow: n }); return; } this.host.forceUpdate(); clearTimeout(this._rt); this._rt = setTimeout(() => this.relayout(true), 250); };
+    this._onResize = () => { const n = isNarrow(); if (n !== this.state.narrow) { this.setState({ narrow: n }); return; } this.host.forceUpdate(); clearTimeout(this._rt); this._rt = setTimeout(() => this.relayout(true), 250); };
     addEventListener('resize', this._onResize);
     // The loop idles once nothing moves; any input or a tab coming back wakes it.
     this._onVis = () => { if (document.visibilityState !== 'hidden' && this._alive && this._loopF) { this._lastF = 0; this._lastR = 0; this._loopF(); } };
@@ -449,7 +451,7 @@ export class HomeEngine {
   loop() {
     if (!this._alive) return; const pn = performance.now(); clearTimeout(this._lt);
     this._lt = setTimeout(this._loopF, document.visibilityState === 'hidden' && pn - (this._act || 0) > 10000 && this._lastR ? 1000 : 120); if (!this._rafP) { this._rafP = true; requestAnimationFrame(() => { this._rafP = false; this._loopF(); }); } if (this._lastF && pn - this._lastF < 4) return; this._lastF = pn;
-    if (!this.W) { if (innerWidth > 0) { const n = innerWidth < 820; if (n !== this.state.narrow) this.setState({ narrow: n }); else this.relayout(true); } return; }
+    if (!this.W) { if (innerWidth > 0) { const n = isNarrow(); if (n !== this.state.narrow) this.setState({ narrow: n }); else this.relayout(true); } return; }
     if (this._at == null) { const a = parseFloat(this.q('at')); this._at = isNaN(a) ? false : a; if (this._at !== false) { this.t = this._at; this._introT0 = performance.now() - 5000; } }
     const sT = this._at !== false ? VI(this._at) : cl(scrollY / this.H, 0, VI(TEND));
     if (this.s == null) this.s = VI(this.t || 0);

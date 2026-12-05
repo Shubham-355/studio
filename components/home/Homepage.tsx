@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import Copy, { type Layout } from "./Copy";
 import Stage from "./Stage";
-import { HomeEngine, NAMES, NOTES, SPACER_VH } from "./engine";
+import { HomeEngine, NAMES, NOTES, SPACER_VH, isNarrow } from "./engine";
 import s from "./home.module.css";
 
 type State = { loader: boolean; sound: boolean; menu: boolean; world: number; notes: boolean };
@@ -18,6 +18,7 @@ const onResize = (cb: () => void) => {
 };
 // Server render assumes a desktop viewport; the client corrects it on hydration.
 const useViewportWidth = () => useSyncExternalStore(onResize, () => innerWidth, () => 1440);
+const useNarrow = () => useSyncExternalStore(onResize, () => isNarrow(), () => false);
 
 function Bars() {
   return (
@@ -33,7 +34,7 @@ export default function Homepage({ studioName, motion = true, notes = false }: {
   const [state, setStateRaw] = useState<State>({ loader: true, sound: false, menu: false, world: 0, notes });
   const [, forceUpdate] = useReducer((x: number) => x + 1, 0);
   const vw = useViewportWidth();
-  const narrow = vw < 820;
+  const narrow = useNarrow();
   const stateRef = useRef(state);
   const engineRef = useRef<HomeEngine | null>(null);
 
@@ -41,7 +42,7 @@ export default function Homepage({ studioName, motion = true, notes = false }: {
   const host = useMemo(
     () => ({
       props: { motion, notes },
-      getState: () => ({ ...stateRef.current, narrow: innerWidth < 820 }),
+      getState: () => ({ ...stateRef.current, narrow: isNarrow() }),
       setState: (patch: Partial<State>, cb?: () => void) => {
         stateRef.current = { ...stateRef.current, ...patch };
         setStateRaw(stateRef.current);
@@ -229,8 +230,8 @@ export default function Homepage({ studioName, motion = true, notes = false }: {
         </div>
       )}
 
-      <Stage studioName={studioName} narrow={narrow} reflSize={L.refl} tagW={L.tagW} tagT={L.tagT} tagNote={vw >= 1100} onFounder={founder} />
-      <Copy studioName={studioName} heroRow={vw >= 900} L={L} email={email} copied={copied} go={go} onFounder={founder} onCard={card} onCopy={copyEmail} />
+      <Stage studioName={studioName} narrow={narrow} reflSize={L.refl} tagW={L.tagW} tagT={L.tagT} tagNote={vw >= 1200} onFounder={founder} />
+      <Copy studioName={studioName} heroRow={vw >= 900 && !narrow} L={L} email={email} copied={copied} go={go} onFounder={founder} onCard={card} onCopy={copyEmail} />
 
       <div data-spacer style={{ height: `${SPACER_VH}vh` }} />
 

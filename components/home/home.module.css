@@ -818,3 +818,12 @@
   line-height: 1.55;
   pointer-events: none;
 }
+
+/* portrait tablets use the phone layout, set larger: headlines wrap to a short measure, the room's things grow with the screen */
+@media (min-width: 600px) and (max-width: 1099px) and (max-aspect-ratio: 85/100) {
+  .heroTitle { font-size: clamp(48px, 8.4vw, 96px); }
+  .display,
+  .lede { font-size: clamp(36px, 6.2vw, 64px); max-width: 13em; }
+  .quote { font-size: clamp(28px, 4.4vw, 44px); max-width: 18em; }
+  .stage { --keepK: 1.2; }
+}

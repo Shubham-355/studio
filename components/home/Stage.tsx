@@ -8,7 +8,7 @@ type Props = {
   reflSize: string;
   tagW: string;
   tagT: string;
-  // below ~1100px the six tags are too narrow for their one-line notes, so only the titles show
+  // below ~1200px the six tags are too narrow for their one-line notes, so only the titles show
   tagNote: boolean;
   onFounder: (i: number, on: boolean) => void;
 };
@@ -266,7 +266,7 @@ export default function Stage({ studioName, narrow, reflSize, tagW, tagT, tagNot
           {KEEP.map((k, i) => {
             const p = narrow ? k.pn : k.p;
             return (
-              <div key={k.n} data-keep style={{ position: "absolute", left: `${p[0] * 100}%`, top: `${p[1] * 100}%`, transform: narrow ? "translate(-41%,-82%) scale(.82)" : "translate(-50%,-100%)", display: "flex", flexDirection: "column-reverse", alignItems: "center", gap: 8 }}>
+              <div key={k.n} data-keep style={{ position: "absolute", left: `${p[0] * 100}%`, top: `${p[1] * 100}%`, transform: narrow ? "translate(-41%,-82%) scale(var(--keepK,.82))" : "translate(-50%,-100%)", display: "flex", flexDirection: "column-reverse", alignItems: "center", gap: 8 }}>
                 <div data-kscale style={{ display: "flex", flexDirection: "column", alignItems: "center", filter: "url(#brushy)" }}>
                   <KeepObject kind={k.kind} />
                 </div>
