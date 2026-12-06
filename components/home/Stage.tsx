@@ -267,7 +267,7 @@ export default function Stage({ studioName, narrow, reflSize, tagW, tagT, tagNot
             const p = narrow ? k.pn : k.p;
             return (
               <div key={k.n} data-keep style={{ position: "absolute", left: `${p[0] * 100}%`, top: `${p[1] * 100}%`, transform: narrow ? "translate(-41%,-82%) scale(var(--keepK,.82))" : "translate(-50%,-100%)", display: "flex", flexDirection: "column-reverse", alignItems: "center", gap: 8 }}>
-                <div data-kscale style={{ display: "flex", flexDirection: "column", alignItems: "center", filter: "url(#brushy)" }}>
+                <div data-kscale style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                   <KeepObject kind={k.kind} />
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", transform: `rotate(${i % 2 ? 2 : -2.5}deg)` }}>
