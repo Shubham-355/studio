@@ -1,6 +1,17 @@
 # Odysseys
 
-A scroll-driven homepage for a venture studio, painted entirely in the browser. Scrolling moves a camera through eight oil-painted worlds: a torn sky with an eye, an apple on a chessboard, a beach, a board in the sand, a desert arcade of founders, a quiet room and a night sea.
+A scroll-driven homepage for a venture studio, painted entirely in the browser. One scroll moves a camera through a single continuous journey:
+
+1. An eye looks out through a torn sky.
+2. A ship in a bottle rests on a checkered terrace by the sea.
+3. The camera dives through the glass, past the frigate's rigging, onto a captain's table on deck. Its chessboard becomes the big board.
+4. A pawn crosses the board through Discover, Shape, Build, Launch and Grow, and becomes a queen.
+5. The camera rises through the queen's crown into a desert arcade of founders and their companies.
+6. A door opens into a quiet room holding what the founder keeps.
+7. The window gives onto a night sea under the moon, with a founder's quote.
+8. The sky tears open, a hand offers a letter, and the footer rests on the water.
+
+Every scene is a pure function of the scroll position, so scrolling back plays everything in reverse.
 
 ## Running
 
@@ -13,11 +24,13 @@ Open http://localhost:3000.
 
 ## How it is put together
 
-- `lib/painter/`: procedural canvas painters (sky, sea, sand, eye, hands, torn paper) and the three.js scenes. They load client-side in order and extend `window.Painter` / `window.Scene3D`.
-- `components/home/engine.js`: maps scroll to a timeline `t`, paints each world once into its canvases, then moves cameras, masks and copy every frame.
-- `components/home/Stage.tsx`: the world markup the engine drives.
-- `components/home/Copy.tsx`: headings, cards, contact and footer that fade in on their stretch of the timeline.
+- `lib/painter/`: procedural canvas painters (sky, sea, terrace, eye, hands, torn paper, clouds) and the three.js scenes in `scene3d.js` (the bottle, ship and table; the board and queen; the arcade; the room's queen). They load client-side in order and extend `window.Painter` / `window.Scene3D`. Heavy plates are painted in two web workers and kept in the browser's cache for returning visitors.
+- `components/home/engine.js`: maps scroll to a timeline `t`, paints each world into its canvases, then moves cameras, masks and copy every frame.
+- `components/home/Stage.tsx`: the world markup the engine drives, including the room's six drawn objects.
+- `components/home/Copy.tsx`: headings, stage slips, company cards, contact and footer that fade in on their stretch of the timeline.
 - `components/home/content.ts`: studio name, stages, companies and what the founder keeps.
+
+Phones and portrait tablets (under 820px wide, or under 1100px and taller than wide) use the narrow layout. With reduced motion turned on, the scenes hold still and step between moments.
 
 ## Debug parameters
 
