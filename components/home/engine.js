@@ -796,7 +796,21 @@ export class HomeEngine {
     x.fillStyle = 'rgba(8,4,2,.4)'; x.beginPath(); x.arc(hx + 2, hy + 4, 17, 0, 7); x.fill();
     g = x.createRadialGradient(hx - 5, hy - 6, 1, hx, hy, 17); g.addColorStop(0, '#FFF3C8'); g.addColorStop(.25, '#E6C66C'); g.addColorStop(.7, '#9A7430'); g.addColorStop(1, '#4E3814'); x.fillStyle = g; x.beginPath(); x.arc(hx, hy, 16, 0, 7); x.fill();
     x.fillStyle = 'rgba(255,250,232,.95)'; x.beginPath(); x.arc(hx - 6, hy - 7, 2.6, 0, 7); x.fill();
-    x.fillStyle = '#1A1006'; x.beginPath(); x.arc(hx, hy + 30, 3.4, 0, 7); x.fill(); x.fillRect(hx - 1.5, hy + 30, 3, 10); }
+    x.fillStyle = '#1A1006'; x.beginPath(); x.arc(hx, hy + 30, 3.4, 0, 7); x.fill(); x.fillRect(hx - 1.5, hy + 30, 3, 10);
+    /* draw-bored pegs where each rail is jointed into the stiles: two small end-grain rounds per joint */
+    [rt * .5, (rm[0] + rm[1]) / 2, (rb + H) / 2].forEach(y => [sx * .5, W - sx * .5].forEach(px => [-9, 9].forEach(dy => {
+      x.fillStyle = 'rgba(10,5,2,.55)'; x.beginPath(); x.arc(px + .8, y + dy + 1, 4.2, 0, 7); x.fill();
+      const pg = x.createRadialGradient(px - 1.2, y + dy - 1.2, .4, px, y + dy, 4); pg.addColorStop(0, '#7A5236'); pg.addColorStop(1, '#3A2417'); x.fillStyle = pg; x.beginPath(); x.arc(px, y + dy, 3.6, 0, 7); x.fill();
+      x.strokeStyle = 'rgba(20,10,5,.5)'; x.lineWidth = .5; x.beginPath(); x.arc(px, y + dy, 1.8, 0, 7); x.stroke(); })));
+    /* a brass ring knocker on the middle rail */
+    { const kx = W / 2, ky = (rm[0] + rm[1]) / 2 - 6; x.fillStyle = 'rgba(8,4,2,.45)'; rr(kx - 13, ky - 13, 30, 22, 6);
+      let kg = x.createLinearGradient(kx - 12, 0, kx + 12, 0); kg.addColorStop(0, '#7A5A24'); kg.addColorStop(.45, '#E6C66C'); kg.addColorStop(1, '#6E4F1E'); x.fillStyle = kg; rr(kx - 12, ky - 16, 24, 20, 6);
+      x.fillStyle = 'rgba(255,246,214,.7)'; x.fillRect(kx - 8, ky - 14, 10, 1.6);
+      x.strokeStyle = 'rgba(8,4,2,.45)'; x.lineWidth = 7; x.beginPath(); x.arc(kx + 1.5, ky + 26, 20, 0, 7); x.stroke();
+      kg = x.createLinearGradient(kx - 22, 0, kx + 22, 0); kg.addColorStop(0, '#6E4F1E'); kg.addColorStop(.35, '#F3DFA6'); kg.addColorStop(.7, '#B8964E'); kg.addColorStop(1, '#5A3E14'); x.strokeStyle = kg; x.lineWidth = 5.5; x.beginPath(); x.arc(kx, ky + 24, 20, 0, 7); x.stroke();
+      x.strokeStyle = 'rgba(255,250,230,.75)'; x.lineWidth = 1.4; x.beginPath(); x.arc(kx, ky + 24, 21, 3.5, 4.6); x.stroke();
+      x.fillStyle = '#4E3814'; x.beginPath(); x.arc(kx, ky + 44, 4, 0, 7); x.fill(); }
+  }
   /* card 05 sits under the window: if its top would come within 24px of the frame and sill, lower it just enough (only that card, only when needed) */
   fitK5(q) { const w = this.win0, els = q.world.querySelectorAll('[data-keep]'); if (!els.length || !w) return; let ok = true;
     KEEP.forEach((kk, i) => { const el = els[i]; if (!el || (this.n && kk.n !== '05')) return; if (el.dataset.y0 == null) el.dataset.y0 = el.style.top; el.style.top = el.dataset.y0;
