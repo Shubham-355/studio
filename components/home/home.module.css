@@ -745,6 +745,15 @@
   padding: 28px 26px 26px;
 }
 
+/* studio stationery: the faint chain lines of laid paper */
+.letter::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(120, 100, 70, 0.05) 0 1px, transparent 1px 26px);
+}
+
 .letterTo {
   font-family: var(--serif);
   font-weight: 400;
@@ -753,6 +762,8 @@
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
   align-self: flex-start;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(120, 100, 76, 0.28);
 }
 
 .letterNote {
