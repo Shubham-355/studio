@@ -251,21 +251,6 @@
   will-change: transform;
 }
 
-.bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 12px;
-}
-
-.bar {
-  width: 2px;
-  height: 12px;
-  background: currentColor;
-  transform-origin: bottom;
-  transform: scaleY(0.3);
-}
-
 .navBarNarrow {
   height: 64px;
   padding: 0 12px 0 16px;
