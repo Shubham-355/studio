@@ -313,12 +313,16 @@ export default function Stage({ studioName, narrow, reflSize, tagW, tagT, tagNot
       <div data-carry className={s.fill} style={{ zIndex: 20, pointerEvents: "none" }}>
         <div data-winclip className={s.fill}>
           <div data-wincam className={s.cam} style={{ visibility: "hidden" }}>
-            <div data-winframe style={{ position: "absolute", border: "14px solid #EFE6D6", boxShadow: "0 0 0 2px rgba(60,40,30,.25),inset 0 0 0 2px rgba(60,40,30,.25),0 14px 30px rgba(40,24,16,.25)" }}>
+            <div data-winframe style={{ position: "absolute", border: "14px solid #EFE6D6", borderTopColor: "#F6EFE2", borderLeftColor: "#F3EBDD", borderRightColor: "#DDD1BD", borderBottomColor: "#D6C9B3", boxShadow: "0 0 0 2px rgba(60,40,30,.25),inset 0 0 0 2px rgba(60,40,30,.25),inset 2px 2px 0 3px rgba(60,40,30,.12),0 14px 30px rgba(40,24,16,.25)" }}>
               <canvas data-winsky aria-hidden style={{ position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none" }} />
               <div data-winglass aria-hidden style={{ position: "absolute", inset: "0", pointerEvents: "none", background: "linear-gradient(118deg,rgba(255,250,240,0) 30%,rgba(255,250,240,.07) 40%,rgba(255,250,240,0) 52%),radial-gradient(75% 75% at 100% 0,rgba(255,226,186,.26),rgba(255,226,186,.08) 50%,rgba(255,226,186,0) 100%)", boxShadow: "inset 4px 0 0 #FBF6EC,inset 0 3px 0 #F6F0E4,inset -4px 0 0 #D2C5B0,inset 0 -3px 0 #DBCFBB" }} />
               <div data-winsill aria-hidden style={{ position: "absolute", left: -38, right: -38, top: "calc(100% + 14px)", height: 12, boxSizing: "border-box", background: "linear-gradient(180deg,#F6EFE3,#EAE0CF 35%,#CFC1AA)", borderTop: "1px solid rgba(255,252,244,.8)", borderBottom: "1px solid rgba(70,48,34,.35)", boxShadow: "0 10px 14px -4px rgba(60,40,28,.32)" }} />
               <div style={{ position: "absolute", left: "50%", top: "0", bottom: "0", width: 10, marginLeft: -5, background: "linear-gradient(90deg,#FBF6EC,#EFE6D6 40%,#D8CBB6)", boxShadow: "0 0 0 1px rgba(60,40,30,.2)" }} />
               <div style={{ position: "absolute", top: "44%", left: "0", right: "0", height: 10, marginTop: -5, background: "linear-gradient(180deg,#FBF6EC,#EFE6D6 40%,#D8CBB6)", boxShadow: "0 0 0 1px rgba(60,40,30,.2),0 3px 4px rgba(10,16,34,.35)" }} />
+              {/* the sash lock where the two sashes meet: a brass cam on its plate */}
+              <div aria-hidden style={{ position: "absolute", top: "44%", left: "50%", width: 22, height: 8, marginTop: -9, marginLeft: -26, borderRadius: 2, background: "linear-gradient(90deg,#7A5A24,#E6C66C 45%,#8E6E2E)", boxShadow: "0 1px 2px rgba(10,16,34,.45)" }}>
+                <div style={{ position: "absolute", left: 4, top: -3, width: 12, height: 6, borderRadius: "6px 6px 2px 2px", background: "linear-gradient(180deg,#F3DFA6,#B8964E)", boxShadow: "0 1px 1px rgba(40,24,10,.5)" }} />
+              </div>
             </div>
           </div>
         </div>
