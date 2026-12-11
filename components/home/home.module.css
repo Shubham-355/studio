@@ -132,6 +132,12 @@
   z-index: 80;
   color: var(--cream);
   transition: color 900ms ease;
+  padding-bottom: 28px;
+  pointer-events: none;
+}
+
+.nav > * {
+  pointer-events: auto;
 }
 
 .navBar {

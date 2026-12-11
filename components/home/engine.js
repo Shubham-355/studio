@@ -26,7 +26,7 @@ const V0 = s => s <= .08 ? s : s <= 1.28 ? .08 + (s - .08) * 1.25 : s + .3, VI0 
 const V = s => { const u = V1(V0(s)); return u <= QA ? u : u <= QA + QL ? QA + (u - QA) * QK : u + QD; }, VI = t => VI0(VI1(t <= QA ? t : t <= QB ? QA + (t - QA) / QK : t - QD));
 const QS = .95, QY = .04, QZ = -3.5, QX = .5, YC = 1.335, QR = y => y <= 1.24 ? .22 : y >= 1.52 ? .34 : y < 1.36 ? mx(.22, .28, (y - 1.24) / .12) : mx(.28, .34, (y - 1.36) / .16);
 export const NAMES = ['The sky with an eye', 'The apple on the board', 'The beach', 'The underwater hall', 'The board in the sand', 'The desert arcade', 'The quiet room', 'The night sea'];
-const INK = [0, 1, 1, 0, 1, 1, 1, 0], SOFT = [0, 0, 1, 0, 1, 0, 0, 0];
+const INK = [0, 1, 1, 0, 1, 1, 1, 0];
 // door in the back wall: half width, height and threshold top; the leaf hinges at DZL, the doorway's far face is DZF; it swings to DSW
 const CZ = [6, 11, 16, 21], DOORZ = 27, DHW = .47, DHH = 1.92, DTS = .07, DZL = DOORZ + .27, DZF = DOORZ + .25, DSW = 170 * Math.PI / 180, DSTOP = [DHW + 2 * DHW * Math.cos(10 * Math.PI / 180) + .05, 0, DZF + .03];
 const ACT = ['keydown', 'touchstart', 'wheel', 'focusin'];
@@ -923,7 +923,7 @@ export class HomeEngine {
     const wi = this.worldAt(t);
     if (wi !== this._wi) {
       const pw = this._wi; this._wi = wi; const c = INK[wi] ? '#1E1B18' : '#F2EEE6';
-      const nav = this.ch.nav; if (nav) { if (nav._tr0 == null) nav._tr0 = nav.style.transition; nav.style.transition = wi === 6 || pw === 6 ? 'color 300ms ease,text-shadow 300ms ease' : nav._tr0; nav.style.color = c; { const lk = this.ch.links; if (lk) lk.style.textShadow = wi === 5 ? '0 0 6px rgba(246,214,172,.55)' : ''; } nav.style.textShadow = SOFT[wi] ? '0 0 2px rgba(251,246,234,.9),0 1px 14px rgba(251,246,234,.95)' : wi === 0 ? '0 1px 2px rgba(18,34,68,.7),0 0 16px rgba(18,34,68,.6)' : 'none'; }
+      const nav = this.ch.nav; if (nav) { if (nav._tr0 == null) nav._tr0 = nav.style.transition; nav.style.transition = wi === 6 || pw === 6 ? 'color 300ms ease,text-shadow 300ms ease' : nav._tr0; nav.style.color = c; { const lk = this.ch.links; if (lk) lk.style.textShadow = ''; } /* the small nav labels sit on a soft band in the opposite tone, fading into the scene below, so they hold AA contrast over every scene */ nav.style.textShadow = INK[wi] ? '0 0 2px rgba(251,246,234,.9),0 0 10px rgba(251,246,234,.7)' : '0 0 2px rgba(10,20,44,.85),0 0 12px rgba(10,20,44,.6)'; nav.style.backgroundImage = INK[wi] ? 'linear-gradient(180deg,rgba(242,236,224,.72),rgba(242,236,224,.5) 55%,rgba(242,236,224,0))' : 'linear-gradient(180deg,rgba(10,18,40,.55),rgba(10,18,40,.32) 55%,rgba(10,18,40,0))'; }
       if (this.props.notes || this.q('notes') === '1') this.setState({ world: wi });
     }
     const pr = this.ch.prog; if (pr) this.S(pr, 'transform', `scaleX(${(t / TEND).toFixed(4)})`);
