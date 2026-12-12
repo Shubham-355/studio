@@ -1076,7 +1076,8 @@ export class HomeEngine {
 
   go(to, e) { e && e.preventDefault && e.preventDefault(); if (this.state.menu) this.setState({ menu: false }); scrollTo({ top: VI(JUMP[to] ?? 0) * (this.H || innerHeight), behavior: this.red() ? 'auto' : 'smooth' }); }
   // keyboard focus moving to text that is off stage: bring the page straight to the moment it shows
-  jumpTo(t) { scrollTo({ top: VI(t) * (this.H || innerHeight), behavior: 'auto' }); }
+  /* a keyboard jump arrives at once rather than gliding the whole journey, so focus never waits on an empty page */
+  jumpTo(t) { const s = VI(t); scrollTo({ top: s * (this.H || innerHeight), behavior: 'auto' }); if (!this.red()) { this.s = s; this.t = this._at !== false ? this._at : V(s); } }
 }
 
 /* walk path through the founders: monotone cubic, so the camera never stops between points (eases only at the two ends) */
