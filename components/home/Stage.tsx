@@ -322,6 +322,7 @@ export default function Stage({ studioName, narrow, reflSize, tagW, tagT, tagNot
               {/* the sash lock where the two sashes meet: a brass cam on its plate */}
               <div aria-hidden style={{ position: "absolute", top: "44%", left: "50%", width: 22, height: 8, marginTop: -9, marginLeft: -26, borderRadius: 2, background: "linear-gradient(90deg,#7A5A24,#E6C66C 45%,#8E6E2E)", boxShadow: "0 1px 2px rgba(10,16,34,.45)" }}>
                 <div style={{ position: "absolute", left: 4, top: -3, width: 12, height: 6, borderRadius: "6px 6px 2px 2px", background: "linear-gradient(180deg,#F3DFA6,#B8964E)", boxShadow: "0 1px 1px rgba(40,24,10,.5)" }} />
+                {[2, 18].map((x) => <div key={x} style={{ position: "absolute", left: x, top: 3, width: 2, height: 2, borderRadius: "50%", background: "radial-gradient(circle at 35% 35%,#FFF3C8,#6E4F1E)" }} />)}
               </div>
             </div>
           </div>
