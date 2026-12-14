@@ -118,7 +118,9 @@ export async function paintRemote(cv: HTMLCanvasElement, fn: string, args: unkno
   const meta: { style?: Record<string, string> } = {};
   const r = await new Promise<Reply>((resolve) => {
     pending.set(id, { resolve, w, store: canKeep ? (blob) => toShelf(desc, meta.style, blob) : undefined });
-    w.postMessage({ id, fn, args, cw, ch, dpr, keep: canKeep });
+    // once the opening is on screen, plates are painted on the CPU (see paint.worker.js); while the loader is up the GPU paints them faster
+    const soft = typeof document !== "undefined" && !document.querySelector("[data-loader]");
+    w.postMessage({ id, fn, args, cw, ch, dpr, keep: canKeep, soft });
   });
   if (!r.bitmap) return false;
   meta.style = r.style;
