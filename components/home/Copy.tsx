@@ -120,6 +120,7 @@ export default function Copy({ studioName, heroRow, L, email, copied, go, onFoun
           data-id={`card${i}`}
           data-at={CARD_AT[i]}
           tabIndex={0}
+          aria-labelledby={`card${i}-name`}
           onFocus={() => onFounder(i, true)}
           onBlur={() => onFounder(i, false)}
           onMouseEnter={() => onFounder(i, true)}
@@ -128,7 +129,7 @@ export default function Copy({ studioName, heroRow, L, email, copied, go, onFoun
           style={{ left: L.mL, right: L.mR, top: L.mT, bottom: L.mB }}
         >
           <span data-w className={s.eyebrow} style={{ marginBottom: -2 }}>No. {c.n} · Built with its founder</span>
-          <span data-w data-hl className={s.cardTitle}>{c.name}</span>
+          <span data-w data-hl id={`card${i}-name`} className={s.cardTitle}>{c.name}</span>
           <span data-w className={s.cardText}>{c.what} We built {c.built}</span>
           <span data-w className={s.result}>{c.result}</span>
         </article>

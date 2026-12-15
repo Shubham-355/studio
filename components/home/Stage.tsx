@@ -186,7 +186,7 @@ export default function Stage({ studioName, narrow, reflSize, tagW, tagT, tagNot
         </div>
       </div>
       <canvas data-ball6 aria-hidden className={s.full} style={{ zIndex: 5, pointerEvents: "none", visibility: "hidden" }} />
-      <div data-applelayer className={s.fill} style={{ zIndex: 5, pointerEvents: "none", visibility: "hidden" }}>
+      <div data-applelayer aria-hidden="true" className={s.fill} style={{ zIndex: 5, pointerEvents: "none", visibility: "hidden" }}>
         <div data-3d="apple8" className={s.fill} />
       </div>
       <canvas data-paint="near1" data-near aria-hidden className={s.abs} style={{ zIndex: 5, pointerEvents: "none", willChange: "transform" }} />
