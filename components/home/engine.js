@@ -222,8 +222,7 @@ export class HomeEngine {
       const hue = [.213 + hc * .787 - hs * .213, .715 - hc * .715 - hs * .715, .072 - hc * .072 + hs * .928, .213 - hc * .213 + hs * .143, .715 + hc * .285 + hs * .140, .072 - hc * .072 - hs * .283, .213 - hc * .213 - hs * .787, .715 - hc * .715 + hs * .715, .072 + hc * .928 + hs * .072];
       this.fm3 = mul([br, 0, 0, 0, br, 0, 0, 0, br], mul(hue, mul(sat, sep))); }
     [[bc, .9]].forEach(([c, k]) => { if (c) { c.width = Math.round(W * k); c.height = Math.round(H * k); c._k = k; } });
-    const pr = P.cam6.proj, pts = S.board.map(([X, Z]) => pr(S.camO, X, 0, Z)).map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-    this.w5mask = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><filter id="f"><feGaussianBlur stdDeviation="2.5"/></filter><polygon points="' + pts + '" fill="#fff" filter="url(#f)"/></svg>') + '")';
+    const pr = P.cam6.proj;
     this.w5c = pr(S.camO, S.Xb, 0, S.Zb); this.ballTex = this.ballTex || P.ballTex();
     // beach clouds: a warm band on the horizon and a near layer, carried with the beach sky (layer 1 is not used here)
     const PAL = this.pal(), hz = S.hy + .04 * H;
