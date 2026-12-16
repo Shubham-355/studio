@@ -15,6 +15,8 @@ export const SPACER_VH = 1960;
 const RANGE = [[0, 1.62], [-1, 12.87], [2.6, 14.06], [-2, -1], [2.6, 18.21], [16.6, 22.91], [21.4, 25.11], [22.9, 99]];
 const NAVT = [0, 1.0, 4.1, 13.0, 13.0, 17.5, 22.5, 24.42];
 const JUMP = { home: 0, how: 14.2, companies: 18.6, contact: 26.9 };
+/* the links' fragments, so a shared address like /#companies opens at that moment */
+const HASH = { '#top': 'home', '#how-we-build': 'how', '#companies': 'companies', '#start': 'contact' };
 const PA = 3.2, PB = 4.7, TB1 = 12.4, TBE = 14.05;
 /* bottle -> board, one camera over 1.5 screens: tilt to the floor (0-.2), dive over the rail to the captain's table, its chessboard framed as the big board's overview (.2-.45); the bottle dissolves into the big board (.45-.6) while both cameras ease in together to the overview (to 1) */
 const DU1 = .2, UF = .45, UP = .6, KO = 1.3, TH = PA + UF * (PB - PA), SB = (PB - PA) * (1 - UF), TF = TB1 + (UP - UF) / (1 - UF) * (TBE - TB1);
@@ -79,7 +81,7 @@ export class HomeEngine {
   }
   narrowChanged() { if (!this.W) return; requestAnimationFrame(() => { this.disposeAll(); this.relayout(true); }); }
   destroy() {
-    this._alive = false; removeEventListener('resize', this._onResize);
+    this._alive = false; removeEventListener('resize', this._onResize); removeEventListener('hashchange', this._onHash);
     document.removeEventListener('visibilitychange', this._onVis); ACT.forEach(e => removeEventListener(e, this._onAct));
     this.disposeAll(); this._cursorCleanup && this._cursorCleanup(); clearTimeout(this._blinkT); clearTimeout(this._lidT); clearTimeout(this._lt); this._snd && this._snd.dispose(); cancelAnimationFrame(this._wr);
   }
@@ -106,7 +108,9 @@ export class HomeEngine {
     // Read the serif family once now, while styles are clean; reading it mid-animation forces a full style recalc.
     window.Painter._serif = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || 'Instrument Serif';
     this.grain(); this.relayout(false); this.queuePaint();
-    const qt = parseFloat(this.q('t')); if (!isNaN(qt) && qt >= 0 && qt <= TEND + 1) { scrollTo(0, VI(qt) * innerHeight); this.t = qt; this._introT0 = performance.now() - 5000; }
+    let qt = parseFloat(this.q('t')); if (isNaN(qt) && HASH[location.hash] && location.hash !== '#top') qt = JUMP[HASH[location.hash]];
+    if (!isNaN(qt) && qt >= 0 && qt <= TEND + 1) { scrollTo(0, VI(qt) * innerHeight); this.t = qt; this._introT0 = performance.now() - 5000; }
+    this._onHash = () => { const k = HASH[location.hash]; if (k) this.go(k); }; addEventListener('hashchange', this._onHash);
     if (this.state.loader) this.runLoader(); else if (!this._introT0) this._introT0 = performance.now() + 100;
     this.initCursor(); this.blink(); this.snd(); this.wave();
     // sound stays on across reloads: the first tap or key press (outside the sound button) brings it back, as browsers require a gesture
