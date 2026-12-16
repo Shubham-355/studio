@@ -478,6 +478,11 @@ export class HomeEngine {
     this._mq = this._mq || matchMedia('(prefers-reduced-motion: reduce)'); this._rm = this.props.motion === false || this._mq.matches; /* with reduced motion the 3d scenes hold still: no swell, ripples or breathing sails */ for (const k in this.st) this.st[k].frozen = this._rm;
     this.mv = {}; this.m3 = 'none'; this.tilt = this.tiltAt(t); this.qstate(t); this.boardShift(t);
     for (let k = 0; k < 8; k++) { const el = this.wEl[k]; if (!el) continue; const on = t >= RANGE[k][0] && t < RANGE[k][1]; if (el._on !== on) { el._on = on; el.style.visibility = on ? 'visible' : 'hidden'; el.style.display = on ? '' : 'none'; } if (on) this['w' + (k + 1)](t); }
+    /* the arcade is first laid out and painted the moment it shows through the crown (a few hundred ms in one frame). If the page rests on the board
+       before then, that first paint is done during the pause, at a faint opacity under the board, and kept until the arcade shows on its own moment */
+    { const w = this.wEl[5]; if (w && !w._on) { const near = !this.red() && t >= RANGE[5][0] - 2.4 && t < RANGE[5][0], still = performance.now() - (window.__lastScroll || 0) > 700;
+        const warm = near && (w._warm || still); if (w._warm !== warm) { w._warm = warm; w.style.display = warm ? '' : 'none'; w.style.visibility = warm ? 'visible' : 'hidden'; this.S(w, 'opacity', warm ? '.004' : '1'); } if (warm) this.w6(t); }
+      else if (w && w._warm) { w._warm = false; this.S(w, 'opacity', '1'); } }
     this.st.apple8.active = t < TF + .02; this.st.sandboard.active = t > 2.55 && t < 18.25; if (t >= PB && this.q1 && this.q1.near) this.S(this.q1.near, 'visibility', 'hidden'); if (t >= PB && this.q2 && this.q2.skycl) this.S(this.q2.skycl, 'visibility', 'hidden'); if (t >= TF && this.q2 && this.q2.alay) this.S(this.q2.alay, 'visibility', 'hidden'); if (this.q5 && !(this.wEl[4] && this.wEl[4]._on)) [this.q5.bgl, this.q5.g18, this.q5.f18].forEach(el => this.S(el, 'visibility', 'hidden')); this.drawBall(t); this.st.roomqueen.active = t > 21.3 && t < 25.2; this.st.arcade8.active = t > 16.55 && t < 22.95;
     this.carry(t); this.copy(t); this.ui(t); this.mounts(t); this.drive();
   }
