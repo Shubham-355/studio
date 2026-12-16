@@ -73,15 +73,29 @@ export default function Homepage({ studioName, motion = true, notes = false }: {
     engineRef.current?.narrowChanged();
   }, [narrow]);
 
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<false | "ok" | "failed">(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(copyTimer.current), []);
   const email = `hello@${studioName.toLowerCase().replace(/[^a-z0-9]/g, "")}.com`;
+  // says "copied" only once the clipboard has it; if the browser refuses, the button shows the address to copy by hand
   const copyEmail = () => {
-    navigator.clipboard?.writeText(email).catch(() => {});
-    setCopied(true);
-    clearTimeout(copyTimer.current);
-    copyTimer.current = setTimeout(() => setCopied(false), 2400);
+    const done = (r: "ok" | "failed") => {
+      setCopied(r);
+      clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), r === "ok" ? 2400 : 6000);
+    };
+    // older browsers and pages without clipboard access can still copy through a selected, off-screen field
+    const legacy = () => {
+      const f = document.createElement("textarea");
+      f.value = email; f.setAttribute("readonly", ""); f.style.cssText = "position:fixed;left:-9999px;opacity:0";
+      document.body.appendChild(f); f.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
+      f.remove();
+      done(ok ? "ok" : "failed");
+    };
+    if (!navigator.clipboard) return legacy();
+    navigator.clipboard.writeText(email).then(() => done("ok"), legacy);
   };
 
   const go = (to: Target, e?: MouseEvent) => engineRef.current?.go(to, e);

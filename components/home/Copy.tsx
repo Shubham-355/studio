@@ -9,7 +9,7 @@ type Props = {
   heroRow: boolean;
   L: Layout;
   email: string;
-  copied: boolean;
+  copied: false | "ok" | "failed";
   go: (to: "home" | "companies" | "how" | "contact", e?: MouseEvent) => void;
   onFounder: (i: number, on: boolean) => void;
   onCard: (on: boolean) => void;
@@ -157,7 +157,7 @@ export default function Copy({ studioName, heroRow, L, email, copied, go, onFoun
         </h2>
         <div data-w className={s.ctaRow} style={{ flex: "initial" }}>
           <a href={`mailto:${email}`} data-magnet className={`${s.pill} ${s.pillLg}`}>Tell us your idea</a>
-          <button onClick={onCopy} className={s.takeCard}>{copied ? "Copied to your clipboard" : "Or take the card"}</button>
+          <button onClick={onCopy} className={s.takeCard}><span aria-live="polite">{copied === "ok" ? "Copied to your clipboard" : copied === "failed" ? email : "Or take the card"}</span></button>
         </div>
       </section>
       {/* the founder's hand offers a letter out of the tear: thumb behind it, fingers in front, a paper lip where the sleeve crosses the edge */}
