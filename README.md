@@ -9,7 +9,7 @@ A scroll-driven homepage for a venture studio, painted entirely in the browser. 
 5. The camera rises through the queen's crown into a desert arcade of founders and their companies.
 6. A door opens into a quiet room holding what the founder keeps.
 7. The window gives onto a night sea under the moon, with a founder's quote.
-8. The sky tears open, a hand offers a letter, and the footer rests on the water.
+8. The sky tears open, a letter slides out through the tear, and the footer rests on the water.
 
 Every scene is a pure function of the scroll position, so scrolling back plays everything in reverse.
 
@@ -31,6 +31,10 @@ Open http://localhost:3000.
 - `components/home/content.ts`: studio name, stages, companies and what the founder keeps.
 
 Phones and portrait tablets (under 820px wide, or under 1100px and taller than wide) use the narrow layout. With reduced motion turned on, the scenes hold still and step between moments.
+
+## Links into the page
+
+`/#how-we-build`, `/#companies` and `/#start` open the page at the board, the arcade and the contact. The menu links use the same fragments, and changing the fragment in the address bar moves the page there.
 
 ## Debug parameters
 
