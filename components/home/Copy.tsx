@@ -92,7 +92,7 @@ export default function Copy({ studioName, heroRow, L, email, copied, go, onFoun
         <h2 data-hl className={s.display}>
           <Ph><W>Your</W> <W>idea</W> <W>has</W></Ph> <Ph><W>a</W> <W italic className={s.accent}>whole company</W></Ph> <Ph><W>inside</W> <W>it.</W></Ph>
         </h2>
-        <p data-w className={s.body} style={{ maxWidth: "25.3em", fontSize: "clamp(16px,1.1vw,19px)", letterSpacing: 0, padding: "14px 20px 15px", margin: "6px 0 0 -20px", color: "#1E1B18", background: "linear-gradient(170deg,#F7EFE1,#EFE3CF)", borderRadius: 2, boxShadow: "0 1px 0 rgba(255,250,240,.7) inset,0 6px 16px rgba(60,38,22,.22),0 1px 3px rgba(60,38,22,.18)" }}>We find the brand, the product and the business model in it. Then we build each one.</p>
+        <p data-w className={s.body} style={{ maxWidth: "25.3em", fontSize: "clamp(16px,1.1vw,19px)", letterSpacing: 0, ...({ "--hang": "min(20px, calc(var(--gx) - 8px))" } as CSSProperties), padding: "14px 20px 15px var(--hang)", margin: "6px 0 0 calc(-1 * var(--hang))", color: "#1E1B18", background: "linear-gradient(170deg,#F7EFE1,#EFE3CF)", borderRadius: 2, boxShadow: "0 1px 0 rgba(255,250,240,.7) inset,0 6px 16px rgba(60,38,22,.22),0 1px 3px rgba(60,38,22,.18)" }}>We find the brand, the product and the business model in it. Then we build each one.</p>
       </section>
 
       <section id="how-we-build" data-copy data-a="13.6" data-b="16.76" className={`${s.copy} ${s.wide}`} style={{ top: L.tBeach, color: "var(--text)" }}>
