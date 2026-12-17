@@ -658,7 +658,7 @@
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(28px, 3.2vw, 56px);
+  font-size: clamp(min(28px, 7vw), 3.2vw, 56px);
   line-height: 1.15;
   letter-spacing: -0.005em;
   text-wrap: balance;

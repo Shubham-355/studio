@@ -39,8 +39,8 @@ export const KEEP: Keep[] = [
   { n: "02", t: "A design system", d: "Every component documented and ready to extend.", kind: "box", p: [0.33, 0.93], pn: [0.625, 0.95] },
   { n: "03", t: "A live product", d: "Shipped, monitored and in customers’ hands.", kind: "screen", p: [0.455, 0.93], pn: [0.14, 0.76] },
   { n: "04", t: "The source code", d: "In your repository, readable by your next hire.", kind: "scroll", p: [0.2, 0.93], pn: [0.375, 0.95] },
-  { n: "05", t: "Cloud accounts in your name", d: "You own the infrastructure and the bill.", kind: "dome", p: [0.815, 0.93], pn: [0.86, 0.76] },
-  { n: "06", t: "A team trained to run it", d: "Your people, onboarded before we step back.", kind: "pawns", p: [0.935, 0.93], pn: [0.875, 0.95] },
+  { n: "05", t: "Cloud accounts in your name", d: "You own the infrastructure and the bill.", kind: "dome", p: [0.815, 0.93], pn: [0.83, 0.76] },
+  { n: "06", t: "A team trained to run it", d: "Your people, onboarded before we step back.", kind: "pawns", p: [0.935, 0.93], pn: [0.835, 0.95] },
 ];
 
 // Small drawings that orbit each founder's head before they resolve into a company.
