@@ -1,5 +1,5 @@
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
-import { COMPANIES, STAGES } from "./content";
+import { COMPANIES, SOCIAL, STAGES } from "./content";
 import s from "./home.module.css";
 
 export type Layout = Record<string, string>;
@@ -197,9 +197,7 @@ export default function Copy({ studioName, heroRow, L, email, copied, go, onFoun
           <a href="#studio">Studio</a>
         </div>
         <div data-w className={s.footCol}>
-          <a href="#">LinkedIn</a>
-          <a href="#">Instagram</a>
-          <a href="#">GitHub</a>
+          {SOCIAL.map((x) => (x.url ? <a key={x.name} href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a> : <span key={x.name}>{x.name}</span>))}
         </div>
         <div data-w className={s.footCol}>
           <a href={`mailto:${email}`}>{email}</a>

@@ -1,5 +1,12 @@
 export const STUDIO_NAME = "Odysseys";
 
+/* the studio's profiles: each shows as a link once its address is filled in, and as plain text until then */
+export const SOCIAL: { name: string; url: string }[] = [
+  { name: "LinkedIn", url: "" },
+  { name: "Instagram", url: "" },
+  { name: "GitHub", url: "" },
+];
+
 export type Stage = { num: string; name: string; d: string };
 export type Company = {
   n: string;
