@@ -226,11 +226,13 @@ export default function Homepage({ studioName, motion = true, notes = false }: {
 
       {menu && narrow && (
         <div ref={menuRef} id="site-menu" data-menu role="dialog" aria-modal="true" aria-label="Menu" className={s.menu}>
+          <a href="#top" onClick={(e) => go("home", e)} className={`${s.brandNarrow} ${s.menuBrand}`}>{studioName}</a>
           <button onClick={toggleMenu} aria-label="Close menu" className={s.menuClose}>×</button>
           <a href="#companies" onClick={(e) => go("companies", e)} className={s.menuLink}>Companies</a>
           <a href="#how-we-build" onClick={(e) => go("how", e)} className={s.menuLink}>How we build</a>
           <a href="#studio" className={s.menuLink}>Studio</a>
           <a href="#start" onClick={(e) => go("contact", e)} className={`${s.pill} ${s.pillMd} ${s.menuCta}`}>Tell us your idea</a>
+          <a href={`mailto:${email}`} className={s.menuMail}>{email}</a>
         </div>
       )}
 
