@@ -202,6 +202,7 @@ export default function Copy({ studioName, heroRow, L, email, copied, go, onFoun
           <a href="#">GitHub</a>
         </div>
         <div data-w className={s.footCol}>
+          <a href={`mailto:${email}`}>{email}</a>
           <span className={s.eyebrow} style={{ lineHeight: 2.4 }}>© 2026</span>
         </div>
       </footer>
