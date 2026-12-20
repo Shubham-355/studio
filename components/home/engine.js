@@ -371,7 +371,7 @@ export class HomeEngine {
     if (!this._rip) { const inn = T.at(g.cx, g.cy, g.rx, g.ry, 0), out = T.at(g.cx, g.cy, g.rx, g.ry, 1), a = -.32, u = [Math.cos(a), Math.sin(a)], nu = [-u[1], u[0]], R = window.Painter.rng(61);
       const pr = inn.map(q => (q[0] - g.cx) * u[0] + (q[1] - g.cy) * u[1]), mxp = Math.max(...pr.map(Math.abs)) || 1;
       this._rip = { inn, out, u, nu, pr, mxp, side: inn.map(q => ((q[0] - g.cx) * nu[0] + (q[1] - g.cy) * nu[1]) >= 0 ? 1 : -1), dl: pr.map(v => .07 * Math.abs(v) / mxp + .03 * R()) }; }
-    const K = this._rip, Lf = mx(.22, 1, sm(0, .42, p)), zz = v => 4 * Math.sin(v * .09) + 2.4 * Math.sin(v * .23 + 1);
+    const K = this._rip, Lf = mx(.22, 1, sm(0, .42, p)) * sm(0, .1, p), /* the slit grows out of a point and closes back to one, never appearing or vanishing at a fifth of its length */ zz = v => 4 * Math.sin(v * .09) + 2.4 * Math.sin(v * .23 + 1);
     const inn = [], out = [], e = [];
     for (let i = 0; i < K.inn.length; i++) {
       const d = K.dl[i], ei = .36 * sm(.16 + d, .3 + d, p) + .34 * sm(.46 + d, .6 + d, p) + .3 * sm(.76 + d * .5, .9 + d * .5, p);
