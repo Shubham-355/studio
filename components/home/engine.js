@@ -90,6 +90,9 @@ export class HomeEngine {
   /* cloud depth: self-drift (a few px/s per layer) and parallax factor; both off with reduced motion */
   drift(i) { return this._rm ? 0 : 36 * Math.sin((this.now || 0) * [2, 3.5, 5][i] / 36 + i * 1.7); }
   pf(f) { return this._rm ? 1 : f; }
+  /* the night's cloud cards drift on their own clock, which only runs while the night fills the screen: seen through the room's window they hold
+     still, so they always match the copy of them painted into the room plate's window */
+  drift8(i) { return this._rm ? 0 : 36 * Math.sin((this._dclk || 0) * [2, 3.5, 5][i] / 36 + i * 1.7); }
   // The torn sky's shadow on the face, painted once: a warm vignette inside the hole, a soft cast shadow and the paper's cut edge.
   tearShadow(inn, out) {
     const cv = this.q1 && this.q1.tsh, P = window.Painter; if (!cv) return; const W = this.W, H = this.H, d = Math.min(1.5, devicePixelRatio || 1), n = this.n;
@@ -477,6 +480,7 @@ export class HomeEngine {
   render(t) {
     this._mq = this._mq || matchMedia('(prefers-reduced-motion: reduce)'); this._rm = this.props.motion === false || this._mq.matches; /* with reduced motion the 3d scenes hold still: no swell, ripples or breathing sails */ for (const k in this.st) this.st[k].frozen = this._rm;
     this.mv = {}; this.m3 = 'none'; this.tilt = this.tiltAt(t); this.qstate(t); this.boardShift(t);
+    this.win8(t);
     for (let k = 0; k < 8; k++) { const el = this.wEl[k]; if (!el) continue; const on = t >= RANGE[k][0] && t < RANGE[k][1]; if (el._on !== on) { el._on = on; el.style.visibility = on ? 'visible' : 'hidden'; el.style.display = on ? '' : 'none'; } if (on) this['w' + (k + 1)](t); }
     /* the arcade is first laid out and painted the moment it shows through the crown (a few hundred ms in one frame). If the page rests on the board
        before then, that first paint is done during the pause, at a faint opacity under the board, and kept until the arcade shows on its own moment */
@@ -767,15 +771,25 @@ export class HomeEngine {
     if (!this._lqB) { const z = pathc(99), pj = this.proj6({ C: [0, 1, z], L: [0, 1, z + 1], fov: this.fovW, oy: .06 }); this._lqB = this.leafQuad((x, y, zz) => { const p = pj(x, y, zz); return p[2] > .02 ? p : null; }, DSW); }
     this.S(q.leafBw, 'transform', this.cam7 || 'none'); this.leafPose(q.leafB, this._lqB, 1);
     if (!this._spB) { const z = pathc(99), pj = this.proj6({ C: [0, 1, z], L: [0, 1, z + 1], fov: this.fovW, oy: .06 }); this._spB = (x, y, zz) => { const p = pj(x, y, zz); return p[2] > .02 ? p : null; }; } this.stopPose(q.leafBw, this._spB); }
-  /* the night sky seen through the window: a few stars, a cool glow in the upper corner, moonlit streaks low on the sea; painted once into a bitmap
-     (as 13 stacked CSS gradients it was re-rasterised on its first appearance and on every zoom, stalling the walk into the room) */
+  /* the night seen through the room's window is the night-sea world itself. Once its plate, its cloud cards and the room plate are painted, the
+     part of the night that sits behind the window (framed as the night layer frames it until the camera reaches the glass) is copied into the room
+     plate's window, so the view through the door, the room and the walk to the glass all show one picture */
+  win8(t) {
+    const q7 = this.q7, q8 = this.q8, w0 = this.win0, D = this.decks.n8, W = this.W, H = this.H; if (!q7 || !q8 || !w0 || !D) return;
+    const rc = q7.rcv, parts = [q8.plate, ...q8.n8c]; if (!rc || !rc._pv || rc.width < 3 || parts.some(c => !c || !c._pv)) return;
+    const key = [rc._pv, ...parts.map(c => c._pv), (this._dclk || 0).toFixed(3), W, H, this._rm ? 1 : 0].join();
+    if (rc._w8 === key || t >= 24.1) return;
+    const x = rc.getContext('2d'), z = 1.22, ty = -H * .06, tx = this.winDx || 0, v8 = this._rm ? 0 : H * .08;
+    x.save(); x.setTransform(rc.width / W, 0, 0, rc.height / H, 0, 0);
+    x.beginPath(); x.rect(w0[0], w0[1], w0[2] - w0[0], w0[3] - w0[1]); x.clip(); x.fillStyle = '#141B33'; x.fillRect(w0[0], w0[1], w0[2] - w0[0], w0[3] - w0[1]);
+    x.translate(W / 2 * (1 - z) + tx, H / 2 * (1 - z) + ty); x.scale(z, z);
+    try { x.drawImage(q8.plate, 0, 0, W, H * 1.5); q8.n8c.forEach((cv, i) => { const L = D[+cv.dataset.l]; if (L) x.drawImage(cv, L.x0 + this.drift8(i), L.y0 + v8 * this.pf(L.f), L.w, L.h); }); } catch { /* a plate not ready to draw: try again next frame */ x.restore(); return; }
+    x.restore(); rc._pv += 1; rc._w8 = [rc._pv, ...parts.map(c => c._pv), (this._dclk || 0).toFixed(3), W, H, this._rm ? 1 : 0].join();
+  }
+  /* the glass itself: a faint cool sheen in the upper corner, painted once into a bitmap. The night behind it is the night world (see win8),
+     so nothing here may add stars, clouds or a horizon of its own */
   winSky(cv, w, h) { if (!(w > 0 && h > 0)) return; const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
-    const rgb = (c, a) => `rgba(${c},${a})`;
-    const lg = x.createLinearGradient(0, 0, 0, h); [[.64, '150,170,214', 0], [.74, '150,170,214', .14], [.77, '178,196,232', .26], [.79, '110,130,180', .12], [.86, '110,130,180', 0]].forEach(([o, c, a]) => lg.addColorStop(o, rgb(c, a))); x.fillStyle = lg; x.fillRect(0, 0, w, h);
-    const ell = (cx, cy, rx, ry, c, a) => { x.save(); x.translate(cx, cy); x.scale(rx, ry); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, rgb(c, a)); g.addColorStop(1, rgb(c, 0)); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); };
-    ell(.73 * w, .92 * h, .24 * w, .02 * h, '206,218,244', .14); ell(.61 * w, .86 * h, .18 * w, .018 * h, '206,218,244', .18); ell(.68 * w, .81 * h, .3 * w, .026 * h, '206,218,244', .22); ell(0, 0, .6 * w, .4 * h, '196,210,242', .16);
-    [[14, 6, .95, 1.6, .34, 2.9, 4.4], [31, 17, .83, 1.4, .3, 2.7, 3.7], [8, 29, .77, 1.3, .29, 2.6, 3.4], [62, 8, .89, 1.5, .32, 2.8, 4.1], [83, 21, .79, 1.3, .29, 2.6, 3.5], [72, 34, .75, 1.2, .28, 2.5, 3.3], [42, 30, .73, 1.2, .27, 2.5, 3.2], [92, 7, .75, 1.2, .28, 2.5, 3.3]].reverse().forEach(([px, py, a, r1, b, r2, r3]) => {
-      const cx = px / 100 * w, cy = py / 100 * h, g = x.createRadialGradient(cx, cy, 0, cx, cy, r3); g.addColorStop(0, rgb('252,248,236', a)); g.addColorStop(r1 / r3, rgb('252,248,236', a)); g.addColorStop(r2 / r3, rgb('214,222,246', b)); g.addColorStop(1, rgb('214,222,246', 0)); x.fillStyle = g; x.fillRect(cx - r3, cy - r3, 2 * r3, 2 * r3); }); }
+    x.save(); x.scale(.6 * w, .4 * h); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(196,210,242,.16)'); g.addColorStop(1, 'rgba(196,210,242,0)'); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); }
   /* small brass doorstop on the inside wall where the open leaf lands */
   stopPose(wrap, P) { const el = wrap && (wrap._st || (wrap._st = wrap.querySelector('[data-dstop]'))); if (!el) return; const p = P(DSTOP[0], DSTOP[1], DSTOP[2]); if (!p) { this.S(el, 'visibility', 'hidden'); return; }
     this.S(el, 'visibility', 'visible'); this.S(el, 'transform', `translate(${(p[0] - 10).toFixed(1)}px,${(p[1] - 12).toFixed(1)}px) scale(${(p[3] * .07 / 20).toFixed(4)})`); }
@@ -853,12 +867,13 @@ export class HomeEngine {
   }
   w8(t) {
     const W = this.W, H = this.H, q = this.q8, g = this.g8, P = window.Painter; if (!q) return;
-    let w = this.win; if (t < 22.9) { const g = this.gap; w = t >= 22.3 && g && w ? [Math.max(w[0], g[0]), Math.max(w[1], g[1]), Math.min(w[2], g[2]), Math.min(w[3], g[3])] : null; if (!w || w[2] - w[0] < 1 || w[3] - w[1] < 1) w = [0, 0, 0, 0]; } else if (t < 24.1 && !w) w = [0, 0, 0, 0]; if (t < 24.1 && this.n) w = [0, 0, 0, 0]; this.S(q.world, 'opacity', t < 24.1 ? sm(22.9, 23.25, t).toFixed(3) : '1'); q.world.style.clipPath = t < 25.1 && w ? `polygon(${w[0].toFixed(1)}px ${w[1].toFixed(1)}px,${w[2].toFixed(1)}px ${w[1].toFixed(1)}px,${w[2].toFixed(1)}px ${w[3].toFixed(1)}px,${w[0].toFixed(1)}px ${w[3].toFixed(1)}px)` : 'none';
+    let w = this.win; if (t < 22.9) { const g = this.gap; w = t >= 22.3 && g && w ? [Math.max(w[0], g[0]), Math.max(w[1], g[1]), Math.min(w[2], g[2]), Math.min(w[3], g[3])] : null; if (!w || w[2] - w[0] < 1 || w[3] - w[1] < 1) w = [0, 0, 0, 0]; } else if (t < 24.1 && !w) w = [0, 0, 0, 0]; this.S(q.world, 'opacity', t < 24.1 ? sm(22.9, 23.25, t).toFixed(3) : '1'); q.world.style.clipPath = t < 25.1 && w ? `polygon(${w[0].toFixed(1)}px ${w[1].toFixed(1)}px,${w[2].toFixed(1)}px ${w[1].toFixed(1)}px,${w[2].toFixed(1)}px ${w[3].toFixed(1)}px,${w[0].toFixed(1)}px ${w[3].toFixed(1)}px)` : 'none';
     const e7 = sm(24.1, 25.1, t), z = mx(1.22, 1, e7), foot = sm(27.7, 28.5, t), ty = -H * .36 * foot - H * .06 * (1 - e7), tx = (this.winDx || 0) * (1 - e7);
     this.S(q.cam, 'transform', `translate(${(W / 2 * (1 - z) + tx).toFixed(1)}px,${(H / 2 * (1 - z) + ty).toFixed(1)}px) scale(${z.toFixed(4)})`);
     const fm = this._rm ? 0 : 1; this.S(q.moon, 'transform', `translate(${(this.moon0[0] + (this.mx || 0) * 12 * fm).toFixed(1)}px,${(this.moon0[1] + (this.my || 0) * 8 * fm).toFixed(1)}px)`);
     const v8 = this._rm ? 0 : cl(-(t - 26.6) * H * .03, -H * .08, H * .08);
-    q.n8c.forEach((cv, i) => { const L = this.decks.n8 && this.decks.n8[i]; if (L) this.S(cv, 'transform', `translate(${this.drift(i).toFixed(1)}px,${(v8 * this.pf(L.f)).toFixed(1)}px)`); });
+    { const nw = this.now || 0; if (t >= 24.1 && this._dlast != null) this._dclk = (this._dclk || 0) + Math.min(.1, Math.max(0, nw - this._dlast)); this._dlast = nw; }
+    q.n8c.forEach((cv, i) => { const L = this.decks.n8 && this.decks.n8[i]; if (L) this.S(cv, 'transform', `translate(${this.drift8(i).toFixed(1)}px,${(v8 * this.pf(L.f)).toFixed(1)}px)`); });
     const rO = lin(26.2, 26.66, t), rC = lin(27.55, 28.05, t), rp = rC > 0 ? 1 - rC : rO;
     if (rp > 0) {
       if (this._k8 == null || Math.abs(rp - this._k8) > .0015 || (rp === 1 && this._k8 !== 1)) { this._k8 = rp; const TA = this.tearAt(rp);
