@@ -270,6 +270,8 @@ export class HomeEngine {
     Object.assign(this.st.arcade8, { xw: n ? 1.3 : 2.6, ze: ZE, dz: DOORZ, fs: this.px6.map((x, i) => [-x, CZ[i], 2.4]) });
     this.dk6 = null;
     this.q6 = { world: w6, cam: this.$('[data-cam]', w6), plate: this.$('[data-plate]', w6), door: this.$('[data-door]', w6), leafw: this.$('[data-leafw]', w6), leaf: this.$('[data-leaf]', w6), train: this.$('[data-train]', w6) };
+    /* the door's painted wood (hundreds of grain strokes) is drawn while the page is idle, not on the arcade's first frame where it held up the crown */
+    { const q = this.q6, go = () => { if (this._alive && !this._dcv && q.leaf) { const cv = q.leaf.querySelector('[data-leafcv]'); if (cv) { this.paintDoor(cv); this._dcv = cv; } } }; window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 500); }
   }
   layout7() {
     const W = this.W, H = this.H, n = this.n, w7 = this.wEl[6]; if (!w7) return;
