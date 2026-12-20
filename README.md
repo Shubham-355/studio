@@ -28,7 +28,7 @@ Open http://localhost:3000.
 - `components/home/engine.js`: maps scroll to a timeline `t`, paints each world into its canvases, then moves cameras, masks and copy every frame.
 - `components/home/Stage.tsx`: the world markup the engine drives, including the room's six drawn objects.
 - `components/home/Copy.tsx`: headings, stage slips, company cards, contact and footer that fade in on their stretch of the timeline.
-- `components/home/content.ts`: studio name, stages, companies and what the founder keeps.
+- `components/home/content.ts`: studio name, stages, companies, what the founder keeps and the social profiles (each shows as a link once its `url` is filled in).
 
 Phones and portrait tablets (under 820px wide, or under 1100px and taller than wide) use the narrow layout. With reduced motion turned on, the scenes hold still and step between moments.
 
