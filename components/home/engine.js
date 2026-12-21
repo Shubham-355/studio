@@ -136,6 +136,7 @@ export class HomeEngine {
     this.dvEls = this.$$('[data-dove]'); this.fEls = this.$$('[data-founder]');
     this.fst = this.fEls.map(el => ({ ph: 0, hv: 0, orb: 0, th: this.$$('[data-th]', el), res: this.$('[data-res]', el), turn: this.$('[data-turn]', el), head: this.$('[data-head]', el), body: this.$('[data-body]', el), orbs: this.$$('[data-orb]', el), panel: this.$('[data-panel]', el) }));
     this.$$('[data-kscale]').forEach(el => el.style.zoom = this.n ? '1.1' : String(Math.min(1.45, this.H / 620)));
+    if (this.n) this.bakeKeep();
     this._ballT = null; this._nogl = !!this.q('nogl');
     this.m3d = { apple8: this.$('[data-3d="apple8"]'), sandboard: this.$('[data-3d="sandboard"]'), roomqueen: this.$('[data-3d="roomqueen"]'), arcade8: this.$('[data-3d="arcade8"]') };
     this.ch = { nav: this.$('[data-nav]'), prog: this.$('[data-mprog]'), cta: this.$('[data-navcta]'), links: this.$('[data-navlinks]') }; this._navW = null;
@@ -773,6 +774,22 @@ export class HomeEngine {
     if (!this._lqB) { const z = pathc(99), pj = this.proj6({ C: [0, 1, z], L: [0, 1, z + 1], fov: this.fovW, oy: .06 }); this._lqB = this.leafQuad((x, y, zz) => { const p = pj(x, y, zz); return p[2] > .02 ? p : null; }, DSW); }
     this.S(q.leafBw, 'transform', this.cam7 || 'none'); this.leafPose(q.leafB, this._lqB, 1);
     if (!this._spB) { const z = pathc(99), pj = this.proj6({ C: [0, 1, z], L: [0, 1, z + 1], fov: this.fovW, oy: .06 }); this._spB = (x, y, zz) => { const p = pj(x, y, zz); return p[2] > .02 ? p : null; }; } this.stopPose(q.leafBw, this._spB); }
+  /* on phones the room's drawn objects are painted once into bitmaps that stand in for their SVGs: as live SVG they were repainted at every scale of
+     the walk into the room, and their first paint held up the door opening (on desktop the live SVGs cost less than uploading the bitmaps) */
+  bakeKeep() {
+    const K = Math.min(4, 2.5 * Math.min(2, devicePixelRatio || 1)) * 1.45;
+    this.$$('[data-kscale] svg').forEach(svg => {
+      if (svg._baked) return; svg._baked = true;
+      const w = +svg.getAttribute('width'), h = +svg.getAttribute('height'); if (!(w > 0 && h > 0)) return;
+      const c = svg.cloneNode(true); c.removeAttribute('style'); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)], { type: 'image/svg+xml' })), img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); if (!this._alive || !svg.isConnected) return;
+        const cv = document.createElement('canvas'); cv.width = Math.round(w * K); cv.height = Math.round(h * K); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = `display:block;width:${w}px;height:${h}px;filter:${svg.style.filter || 'none'}`;
+        svg.insertAdjacentElement('afterend', cv); svg.style.display = 'none'; };
+      img.onerror = () => URL.revokeObjectURL(url); img.src = url;
+    });
+  }
   /* the night seen through the room's window is the night-sea world itself. Once its plate, its cloud cards and the room plate are painted, the
      part of the night that sits behind the window (framed as the night layer frames it until the camera reaches the glass) is copied into the room
      plate's window, so the view through the door, the room and the walk to the glass all show one picture */
