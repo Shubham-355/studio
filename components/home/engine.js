@@ -936,12 +936,15 @@ export class HomeEngine {
              appeared, as the clip came off). While the doorway is shut the frame is drawn at 1% (invisible) so all of it is set up ahead */
           const full = `M 0 0 L ${this.W} 0 L ${this.W} ${this.H} L 0 ${this.H} Z`, nil = 'M 0 0 L 0 0 L 0 0 Z';
           let d = shut || !/^path\(/.test(cp) ? full : (cp.match(/"([^"]*)"/) || [, full])[1]; if ((d.match(/M/g) || []).length < 2) d += ' ' + nil;
-          /* once the whole frame (and its sill) sits inside the doorway's outline the clip is dropped for good: the leaf's hole never reaches the window */
+          /* once the whole frame (and its sill) sits inside the doorway's outline the leaf's hole can no longer reach the window, and the clip becomes the
+             box that test used, widening once the frame is large (its casing reaches past the measured frame as the camera flies through). Widening it straight to the
+             full screen, or dropping it, laid bare everything outside the doorway at once and stalled that frame */
           let inside = !shut && !/^path\(/.test(cp); const wn = this.win;
           if (!inside && !shut && wn) { const n = (d.split('M')[1] || '').match(/-?[\d.]+/g), P = []; for (let i = 0; n && i + 1 < n.length; i += 2) P.push([+n[i], +n[i + 1]]);
             const inP = (x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
             const R = [wn[0] - 60, wn[1] - 30, wn[2] + 60, wn[3] + 60]; inside = P.length > 2 && [[R[0], R[1]], [R[2], R[1]], [R[2], R[3]], [R[0], R[3]]].every(([x, y]) => inP(x, y)); }
-          wc.parentElement.style.clipPath = inside ? 'none' : `path(evenodd, "${d}")`; if (shut) this.S(wc, 'opacity', '0.010'); } } }
+          if (inside && wn) { const gx = Math.max(0, wn[2] - wn[0] - 600) * .4, gy = Math.max(0, wn[3] - wn[1] - 600) * .4, x0 = wn[0] - 60 - gx, x1 = wn[2] + 60 + gx, y0 = wn[1] - 30 - gy, y1 = wn[3] + 60 + gy; d = `M ${x1} ${y0} L ${x0} ${y0} L ${x0} ${y1} L ${x1} ${y1} Z ${nil}`; }
+          wc.parentElement.style.clipPath = `path(evenodd, "${d}")`; if (shut) this.S(wc, 'opacity', '0.010'); } } }
   }
   introK() { if (!this._introT0) return 0; return lin(0, 1.6, (performance.now() - this._introT0) / 1000); }
   /* text reveal: headline lines rise 12px and fade in over 600ms, 80ms apart; body and labels fade 150ms after the last line; out plays the same in reverse */
