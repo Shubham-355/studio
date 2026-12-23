@@ -888,7 +888,11 @@ export class HomeEngine {
     const W = this.W, H = this.H, q = this.q8, g = this.g8, P = window.Painter; if (!q) return;
     let w = this.win; if (t < 22.9) { const g = this.gap; w = t >= 22.3 && g && w ? [Math.max(w[0], g[0]), Math.max(w[1], g[1]), Math.min(w[2], g[2]), Math.min(w[3], g[3])] : null; if (!w || w[2] - w[0] < 1 || w[3] - w[1] < 1) w = [0, 0, 0, 0]; } else if (t < 24.1 && !w) w = [0, 0, 0, 0]; this.S(q.world, 'opacity', t < 24.1 ? sm(22.9, 23.25, t).toFixed(3) : '1'); q.world.style.clipPath = t < 25.1 && w ? `polygon(${w[0].toFixed(1)}px ${w[1].toFixed(1)}px,${w[2].toFixed(1)}px ${w[1].toFixed(1)}px,${w[2].toFixed(1)}px ${w[3].toFixed(1)}px,${w[0].toFixed(1)}px ${w[3].toFixed(1)}px)` : 'none';
     const e7 = sm(24.1, 25.1, t), z = mx(1.22, 1, e7), foot = sm(27.7, 28.5, t), ty = -H * .36 * foot - H * .06 * (1 - e7), tx = (this.winDx || 0) * (1 - e7);
-    this.S(q.cam, 'transform', `translate(${(W / 2 * (1 - z) + tx).toFixed(1)}px,${(H / 2 * (1 - z) + ty).toFixed(1)}px) scale(${z.toFixed(4)})`);
+    /* the room plate holds a copy of this night in its window, taken at this framing with the room at rest (t 22.9). From there the room dollies in
+       (1 to 1.05 by 24.1), so the night follows that same zoom and lies exactly on its copy while it fades in over it (two skies a few px apart showed
+       doubled stars and a seam at the glass); from 24.1 the extra zoom eases out over the flight to the glass, so the night ends where it always has */
+    const zc = t < 22.9 ? 1 : t < 24.1 ? 1 + lin(22.9, 24.1, t) * .05 : mx(1.05, 1, e7);
+    this.S(q.cam, 'transform', `translate(${(W / 2 * (1 - zc) + zc * (W / 2 * (1 - z) + tx)).toFixed(1)}px,${(H / 2 * (1 - zc) + zc * (H / 2 * (1 - z) + ty)).toFixed(1)}px) scale(${(zc * z).toFixed(4)})`);
     const fm = this._rm ? 0 : 1; this.S(q.moon, 'transform', `translate(${(this.moon0[0] + (this.mx || 0) * 12 * fm).toFixed(1)}px,${(this.moon0[1] + (this.my || 0) * 8 * fm).toFixed(1)}px)`);
     const v8 = this._rm ? 0 : cl(-(t - 26.6) * H * .03, -H * .08, H * .08);
     { const nw = this.now || 0; if (t >= 24.1 && this._dlast != null) this._dclk = (this._dclk || 0) + Math.min(.1, Math.max(0, nw - this._dlast)); this._dlast = nw; }
