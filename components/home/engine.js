@@ -1009,10 +1009,13 @@ export class HomeEngine {
     if (!this._glReady) { if (t < .02 && !this._moving) { if (!this._glIdle) { const go = () => { this._glReady = true; }; this._glIdle = window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1000); } return; } this._glReady = true; }
     /* every scene stays built to the end of the page once built, drawing nothing off stage (st.active), so scrolling back up never waits on a rebuild */
     const M = [['apple8', -1, 99], ['sandboard', 2.55, 99], ['arcade8', 15.9, 99], ['roomqueen', 20.4, 99]];
-    // A scene also builds early, or stays, while the page is still (a reader pausing on a headline) within 2 of either end,
+    // A scene also builds early, or stays, while the page is still (a reader pausing on a headline) near either end,
     // so its WebGL setup never lands mid-scroll in either direction (scrolling back up into a released scene flashed its bare background).
+    // Ahead of a scene, any pause within 4 of it is used to build it, so a reader who stops anywhere on the scene before never meets the build mid-scroll; one build per pause, so two never land on one frame.
+    const now = performance.now(); let free = now - (this._mt || 0) > 1500;
     M.forEach(([k, a, b]) => { const el = this.m3d[k]; if (!el) return; const still = !this._moving;
-      const on = el._sc ? t > a - 2.2 && t < b + 2.2 : (t > a - .5 || (still && t > a - 2)) && (t < b + .3 || (still && t < b + 2));
+      const on = el._sc ? t > a - 4.2 && t < b + 2.2 : (t > a - .5 || (still && free && t > a - 4)) && (t < b + .3 || (still && t < b + 2));
+      if (on && !el._sc) { this._mt = now; free = false; }
       if (on && !el._sc) el._sc = window.Scene3D.mount(el, k, () => this.st[k]).catch(e => { console.warn('3d ' + k + ': ' + (e && (e.message || e.type) || e)); return null; });
       else if (!on && el._sc) { const p = el._sc; el._sc = null; if (this.st[k]) this.st[k].roomOK = false; p.then(s => s && s.dispose()); } });
   }
