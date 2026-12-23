@@ -963,11 +963,13 @@ export class HomeEngine {
       else if (b.m && (!this.n || /^stg/.test(b.id))) { const p = this.pos[b.id]; if (p) { const bh = b.h || (b.h = b.el.offsetHeight || 0), bw = b.ow || (b.ow = b.el.offsetWidth || 0), py = p[1] === 'mid' ? this.H * .525 - bh / 2 : p[1] === 'bottom' ? this.H - bh - 28 : p[1], y = /^stg/.test(b.id) ? py : cl(py, 104, Math.max(104, this.H - bh - 20)), x = /^stg/.test(b.id) ? p[0] : cl(p[0], 16, Math.max(16, this.W - bw - 16));
         if (/^card/.test(b.id) && this.fBox) { const ci = +b.id.slice(4); let ov = 0; this.fBox.forEach((B, j) => { if (!B || j === ci) return; const ix = Math.min(x + bw, B[2]) - Math.max(x, B[0]), iy = Math.min(y + bh, B[3]) - Math.max(y, B[1]); if (ix > 0 && iy > 0) ov = Math.max(ov, Math.min(ix, iy)); }); v *= 1 - sm(0, 24, ov); } this.S(b.el, 'transform', `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`); } }
       const on = v > .5;
+      /* a stage card handing over to the next fades on its own clock, at the pace the incoming card comes in and under it, so the swap is a crossfade: never a cut, never an empty panel */
+      const swap = /^stg/.test(b.id || '') && !on && b.k > 0 && (this.blocks || []).some(o => o !== b && /^stg/.test(o.id || '') && (this.mv[o.id] || 0) > .5);
       if (!b.seq || (b.k === 0 && on && !b.on)) { if (on || !b.seq) this.seqOf(b); }
-      b.on = on; const k0 = b.k; b.k = cl(b.k + (on ? dt : -dt * 2.5), 0, b.T);
+      b.on = on; const k0 = b.k; b.k = cl(b.k + (on ? dt : -dt * (swap ? 1 : 2.5)), 0, b.T);
       // a company card's box and a stage slip fade in with their text, so neither is ever an empty panel
-      const op = sm(0, .45, v) * (/^(card|stg)/.test(b.id || '') ? cl(b.k / 260) : 1); if (Math.abs(op - (b.op ?? -1)) >= .003 || (op === 0) !== (b.op === 0) || (op === 1) !== (b.op === 1)) { b.el.style.opacity = op.toFixed(3); b.op = op; } b.v = v;
-      const vis = v > 0 && (b.k > 0 || on);
+      const op = swap ? cl(b.k / 260) : sm(0, .45, v) * (/^(card|stg)/.test(b.id || '') ? cl(b.k / 260) : 1); if (Math.abs(op - (b.op ?? -1)) >= .003 || (op === 0) !== (b.op === 0) || (op === 1) !== (b.op === 1)) { b.el.style.opacity = op.toFixed(3); b.op = op; } b.v = v;
+      const vis = (v > 0 || swap) && (b.k > 0 || on);
       if (b._vis !== vis) { b._vis = vis; b.el.style.visibility = vis ? 'visible' : 'hidden'; }
       b.el.style.pointerEvents = on && b.k > b.T * .5 ? 'auto' : 'none';
       if (b.k === k0 && b._done) continue; b._done = b.k === 0 || b.k === b.T;
