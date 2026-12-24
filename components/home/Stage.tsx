@@ -312,7 +312,8 @@ export default function Stage({ studioName, narrow, reflSize, tagW, tagT, tagNot
       {/* things that travel between worlds */}
       <div data-carry className={s.fill} style={{ zIndex: 20, pointerEvents: "none" }}>
         <div data-winclip className={s.fill}>
-          <div data-wincam className={s.cam} style={{ visibility: "hidden" }}>
+          {/* its own layer from the start: scaled far past the screen as the camera flies through the glass, it was otherwise redrawn at that scale (a 100 ms frame at t 25.1); still, it is redrawn sharp */}
+          <div data-wincam className={s.cam} style={{ visibility: "hidden", willChange: "transform" }}>
             <div data-winframe style={{ position: "absolute", border: "14px solid #EFE6D6", borderTopColor: "#F6EFE2", borderLeftColor: "#F3EBDD", borderRightColor: "#DDD1BD", borderBottomColor: "#D6C9B3", boxShadow: "0 0 0 2px rgba(60,40,30,.25),inset 0 0 0 2px rgba(60,40,30,.25),inset 2px 2px 0 3px rgba(60,40,30,.12),0 14px 30px rgba(40,24,16,.25)" }}>
               <canvas data-winsky aria-hidden style={{ position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none" }} />
               <div data-winglass aria-hidden style={{ position: "absolute", inset: "0", pointerEvents: "none", background: "linear-gradient(118deg,rgba(255,250,240,0) 30%,rgba(255,250,240,.07) 40%,rgba(255,250,240,0) 52%),radial-gradient(75% 75% at 100% 0,rgba(255,226,186,.26),rgba(255,226,186,.08) 50%,rgba(255,226,186,0) 100%)", boxShadow: "inset 4px 0 0 #FBF6EC,inset 0 3px 0 #F6F0E4,inset -4px 0 0 #D2C5B0,inset 0 -3px 0 #DBCFBB" }} />
