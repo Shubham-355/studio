@@ -424,7 +424,7 @@ export class HomeEngine {
     const token = (this._pt = (this._pt || 0) + 1);
     // Plates near the visible world get a deadline; far ones wait for genuinely idle time so they never stall a scroll.
     const idle = (f, urgent) => window.requestIdleCallback ? requestIdleCallback(f, urgent ? { timeout: 100 } : undefined) : setTimeout(f, urgent ? 16 : 120);
-    const nearest = lane => { const cur = this.worldAt(this.t || 0); let bi = -1, bd = 99; this.pq.forEach((j, i) => { if (!!j.rm !== lane) return; const d = Math.abs(j.w - cur) + (j.w < cur ? .5 : 0); if (d < bd) { bd = d; bi = i; } }); return [bi, bd]; };
+    const nearest = lane => { const cur = this.worldAt(this.t || 0); let bi = -1, bd = 99; this.pq.forEach((j, i) => { if (!!j.rm !== lane) return; const d = cur === 6 && j.w === 7 ? .25 : Math.abs(j.w - cur) + (j.w < cur ? .5 : 0); /* the room's window shows the night, so in the room the night's plates come straight after the room's own */ if (d < bd) { bd = d; bi = i; } }); return [bi, bd]; };
     const show = cv => { const wd = cv.closest('[data-world]'), hid = wd && wd.style.display === 'none'; if (hid) wd.style.display = ''; return () => { if (hid) wd.style.display = 'none'; }; };
     // A plate that lands while its world is on screen fades in instead of popping (only when a visitor outruns the painter).
     const landed = cv => { if (this.state.loader || this.red()) return; const wd = cv.closest('[data-world]'); if (wd && (wd.style.display === 'none' || wd.style.visibility === 'hidden')) return;
@@ -795,15 +795,31 @@ export class HomeEngine {
      plate's window, so the view through the door, the room and the walk to the glass all show one picture */
   win8(t) {
     const q7 = this.q7, q8 = this.q8, w0 = this.win0, D = this.decks.n8, W = this.W, H = this.H; if (!q7 || !q8 || !w0 || !D) return;
-    const rc = q7.rcv, parts = [q8.plate, ...q8.n8c]; if (!rc || !rc._pv || rc.width < 3 || parts.some(c => !c || !c._pv)) return;
+    const rc = q7.rcv, parts = [q8.plate, ...q8.n8c];
+    /* until the room plate holds a night (its copy or the dark stand-in), the window frame's own glass is filled with that dark, so a window seen before the room has painted never shows the bare wall */
+    { const fr = q7.winframe || (q7.winframe = this.$('[data-winframe]')), bare = !(rc && rc._pv && (rc._w8 || rc._w8d === rc._pv)); this.S(fr, 'background', bare ? 'linear-gradient(180deg,#111830,#18213C 62%,#141B33 66%,#10162B)' : 'none'); }
+    if (!rc || !rc._pv || rc.width < 3 || t >= 24.1) return;
+    const x = rc.getContext('2d'), win = () => { x.beginPath(); x.rect(w0[0], w0[1], w0[2] - w0[0], w0[3] - w0[1]); x.clip(); }, dark = () => { const g = x.createLinearGradient(0, w0[1], 0, w0[3]); g.addColorStop(0, '#111830'); g.addColorStop(.62, '#18213C'); g.addColorStop(.66, '#141B33'); g.addColorStop(1, '#10162B'); x.fillStyle = g; x.fillRect(w0[0], w0[1], w0[2] - w0[0], w0[3] - w0[1]); };
+    /* the room plate can land before the night's plates (a load straight into the room, a resize): its window is then filled with the night's own
+       dark, never the painting's pale panes, and the night is brought in over that dark in a few steps rather than in one jump */
+    if (parts.some(c => !c || !c._pv)) {
+      if (rc._w8d !== rc._pv) { x.save(); x.setTransform(rc.width / W, 0, 0, rc.height / H, 0, 0); win(); dark(); x.restore(); rc._pv += 1; rc._w8d = rc._pv; rc._w8 = null; }
+      return;
+    }
     const key = [rc._pv, ...parts.map(c => c._pv), (this._dclk || 0).toFixed(3), W, H, this._rm ? 1 : 0].join();
-    if (rc._w8 === key || t >= 24.1) return;
-    const x = rc.getContext('2d'), z = 1.22, ty = -H * .06, tx = this.winDx || 0, v8 = this._rm ? 0 : H * .08;
-    x.save(); x.setTransform(rc.width / W, 0, 0, rc.height / H, 0, 0);
-    x.beginPath(); x.rect(w0[0], w0[1], w0[2] - w0[0], w0[3] - w0[1]); x.clip(); x.fillStyle = '#141B33'; x.fillRect(w0[0], w0[1], w0[2] - w0[0], w0[3] - w0[1]);
+    if (rc._w8 === key && !rc._w8f) return;
+    /* stepping in over the dark stand-in (only while the window can be seen): four draws, one every 70 ms, each covering the step before at 1/4, 1/3, 1/2, 1, so the night rises evenly; four uploads of the room plate in place of one */
+    const seen = t > 20.6 && !this.red(), now = performance.now();
+    if (rc._w8 !== key) rc._w8f = (rc._w8d === rc._pv || rc._w8 == null) && seen ? 1 : 0; /* over the stand-in, or over the frame's own dark when this is the first night the plate gets */
+    if (rc._w8f && now - (rc._w8ft || 0) < 70) return;
+    const a = rc._w8f ? [1 / 4, 1 / 3, 1 / 2, 1][rc._w8f - 1] : 1;
+    const z = 1.22, ty = -H * .06, tx = this.winDx || 0, v8 = this._rm ? 0 : H * .08;
+    x.save(); x.setTransform(rc.width / W, 0, 0, rc.height / H, 0, 0); win(); if (rc._w8f === 1 && rc._w8d !== rc._pv) dark(); x.globalAlpha = a;
+    if (a === 1) { x.fillStyle = '#141B33'; x.fillRect(w0[0], w0[1], w0[2] - w0[0], w0[3] - w0[1]); }
     x.translate(W / 2 * (1 - z) + tx, H / 2 * (1 - z) + ty); x.scale(z, z);
     try { x.drawImage(q8.plate, 0, 0, W, H * 1.5); q8.n8c.forEach((cv, i) => { const L = D[+cv.dataset.l]; if (L) x.drawImage(cv, L.x0 + this.drift8(i), L.y0 + v8 * this.pf(L.f), L.w, L.h); }); } catch { /* a plate not ready to draw: try again next frame */ x.restore(); return; }
-    x.restore(); rc._pv += 1; rc._w8 = [rc._pv, ...parts.map(c => c._pv), (this._dclk || 0).toFixed(3), W, H, this._rm ? 1 : 0].join();
+    x.restore(); rc._pv += 1; rc._w8d = -1; rc._w8 = [rc._pv, ...parts.map(c => c._pv), (this._dclk || 0).toFixed(3), W, H, this._rm ? 1 : 0].join();
+    if (rc._w8f) { rc._w8ft = now; rc._w8f = rc._w8f < 4 ? rc._w8f + 1 : 0; }
   }
   /* the glass itself: a faint cool sheen in the upper corner, painted once into a bitmap. The night behind it is the night world (see win8),
      so nothing here may add stars, clouds or a horizon of its own */
