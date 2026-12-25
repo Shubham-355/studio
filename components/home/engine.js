@@ -1036,7 +1036,10 @@ export class HomeEngine {
     M.forEach(([k, a, b]) => { const el = this.m3d[k]; if (!el) return; const still = !this._moving;
       const on = el._sc ? t > a - 4.2 && t < b + 2.2 : (t > a - .5 || (still && free && t > a - 4)) && (t < b + .3 || (still && t < b + 2));
       if (on && !el._sc) { this._mt = now; free = false; }
-      if (on && !el._sc) el._sc = window.Scene3D.mount(el, k, () => this.st[k]).catch(e => { console.warn('3d ' + k + ': ' + (e && (e.message || e.type) || e)); return null; });
+      /* a scene that finishes building while on screen (a page opened straight onto it) fades in like a late plate instead of popping over its flat backdrop */
+      if (on && !el._sc) el._sc = window.Scene3D.mount(el, k, () => this.st[k]).then(s => { const cv = s && el.querySelector(':scope > canvas'), wd = el.closest('[data-world]');
+        if (cv && !this.state.loader && !this.red() && !(wd && (wd.style.display === 'none' || wd.style.visibility === 'hidden'))) { const r = el.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && this.st[k] && this.st[k].active !== false) cv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); }
+        return s; }).catch(e => { console.warn('3d ' + k + ': ' + (e && (e.message || e.type) || e)); return null; });
       else if (!on && el._sc) { const p = el._sc; el._sc = null; if (this.st[k]) this.st[k].roomOK = false; p.then(s => s && s.dispose()); } });
   }
   // The engine renders every 3D scene from its own loop (sandboard and arcade8 share one camera), so frame times cover all of them.
