@@ -709,7 +709,7 @@ export class HomeEngine {
     const hy = this.hy6, Q = this.qs, a8 = this.st.arcade8, cz = pathc(t);
     const cm = Q && Q.a ? Q.a : { C: [0, 1, cz], L: [0, 1, cz + 1], fov: this.fovW, oy: .06 }; a8.cam = cm; a8.sc = Q && Q.clip !== 'none' ? Q.sc : null; const pj = this.proj6(cm);
     this.S(q.cam, 'transform', 'none'); this.S(q.world, 'clipPath', Q ? Q.clip : 'none'); this.S(q.world, 'webkitMaskImage', 'none'); this.S(q.world, 'maskImage', 'none');
-    this.S(q.plate, 'visibility', a8.ready ? 'hidden' : 'visible');
+    /* the painted stand-in stays under the 3D canvas until that canvas has faded in, so the swap is a crossfade, never stand-in, bare sand, scene */ this.S(q.plate, 'visibility', a8.ready && !(this.m3d.arcade8 && this.m3d.arcade8._fade > performance.now()) ? 'hidden' : 'visible');
     const dt = Math.min(.1, Math.max(0, this.now - (this._n6 || this.now))); this._n6 = this.now;
     this.fEls.forEach((el, i) => {
       const co = this.companies[i], fs = this.fst[i]; if (!fs) return;
@@ -1038,7 +1038,7 @@ export class HomeEngine {
       if (on && !el._sc) { this._mt = now; free = false; }
       /* a scene that finishes building while on screen (a page opened straight onto it) fades in like a late plate instead of popping over its flat backdrop */
       if (on && !el._sc) el._sc = window.Scene3D.mount(el, k, () => this.st[k]).then(s => { const cv = s && el.querySelector(':scope > canvas'), wd = el.closest('[data-world]');
-        if (cv && !this.state.loader && !this.red() && !(wd && (wd.style.display === 'none' || wd.style.visibility === 'hidden'))) { const r = el.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && this.st[k] && this.st[k].active !== false) cv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); }
+        if (cv && !this.state.loader && !this.red() && !(wd && (wd.style.display === 'none' || wd.style.visibility === 'hidden'))) { const r = el.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && this.st[k] && this.st[k].active !== false) { el._fade = performance.now() + 440; cv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); } }
         return s; }).catch(e => { console.warn('3d ' + k + ': ' + (e && (e.message || e.type) || e)); return null; });
       else if (!on && el._sc) { const p = el._sc; el._sc = null; if (this.st[k]) this.st[k].roomOK = false; p.then(s => s && s.dispose()); } });
   }
