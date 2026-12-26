@@ -112,7 +112,9 @@ export class HomeEngine {
     window.Painter._serif = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || 'Instrument Serif';
     this.grain(); this.relayout(false); this.queuePaint();
     let qt = parseFloat(this.q('t')); if (isNaN(qt) && HASH[location.hash] && location.hash !== '#top') qt = JUMP[HASH[location.hash]];
-    if (!isNaN(qt) && qt >= 0 && qt <= TEND + 1) { scrollTo(0, VI(qt) * innerHeight); this.t = qt; this._introT0 = performance.now() - 5000; }
+    if (!isNaN(qt) && qt >= 0 && qt <= TEND + 1) { scrollTo(0, VI(qt) * innerHeight); this.t = qt; this._introT0 = performance.now() - 5000;
+      /* a link into the page (#companies, #start) opens on its own scene, so the loader waits for that scene's plates, not the eye's (it opened onto bare backdrops) */
+      const hw = this.pq.filter(j => RANGE[j.w] && qt >= RANGE[j.w][0] && qt <= RANGE[j.w][1]).map(j => j.cv); if (hw.length) this._hero = hw; }
     this._onHash = () => { const k = HASH[location.hash]; if (k) this.go(k); }; addEventListener('hashchange', this._onHash);
     if (this.state.loader) this.runLoader(); else if (!this._introT0) this._introT0 = performance.now() + 100;
     this.initCursor(); this.blink(); this.snd(); this.wave();
