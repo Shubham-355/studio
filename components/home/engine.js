@@ -114,7 +114,7 @@ export class HomeEngine {
     let qt = parseFloat(this.q('t')); if (isNaN(qt) && HASH[location.hash] && location.hash !== '#top') qt = JUMP[HASH[location.hash]];
     if (!isNaN(qt) && qt >= 0 && qt <= TEND + 1) { scrollTo(0, VI(qt) * innerHeight); this.t = qt; this._introT0 = performance.now() - 5000;
       /* a link into the page (#companies, #start) opens on its own scene, so the loader waits for that scene's plates, not the eye's (it opened onto bare backdrops) */
-      const hw = this.pq.filter(j => RANGE[j.w] && qt >= RANGE[j.w][0] && qt <= RANGE[j.w][1]).map(j => j.cv); if (hw.length) this._hero = hw; }
+      const hw = this.pq.filter(j => RANGE[j.w] && qt >= RANGE[j.w][0] && qt <= RANGE[j.w][1]).map(j => j.cv); if (hw.length) this._hero = hw; this._linkIn = true; }
     this._onHash = () => { const k = HASH[location.hash]; if (k) this.go(k); }; addEventListener('hashchange', this._onHash);
     if (this.state.loader) this.runLoader(); else if (!this._introT0) this._introT0 = performance.now() + 100;
     this.initCursor(); this.blink(); this.snd(); this.wave();
@@ -1026,7 +1026,8 @@ export class HomeEngine {
   // before they are needed, and kept a little longer so scrolling across a boundary does not rebuild them.
   mounts(t) {
     // no 3D setup while the loader is up: its shader compiles compete with the eye plates for the GPU
-    if (!window.Scene3D || this._nogl || this.state.loader) return;
+    /* (a link into the page builds its own scene behind the loader once that scene's plates are done: see ready3d) */
+    if (!window.Scene3D || this._nogl || (this.state.loader && !this._early3d)) return;
     // At the very top the apple is still hidden behind the eye: build it once the page has settled, or as soon as the reader scrolls.
     if (!this._glReady) { if (t < .02 && !this._moving) { if (!this._glIdle) { const go = () => { this._glReady = true; }; this._glIdle = window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1000); } return; } this._glReady = true; }
     /* every scene stays built to the end of the page once built, drawing nothing off stage (st.active), so scrolling back up never waits on a rebuild */
@@ -1035,7 +1036,7 @@ export class HomeEngine {
     // so its WebGL setup never lands mid-scroll in either direction (scrolling back up into a released scene flashed its bare background).
     // Ahead of a scene, any pause within 4 of it is used to build it, so a reader who stops anywhere on the scene before never meets the build mid-scroll; one build per pause, so two never land on one frame.
     const now = performance.now(); let free = now - (this._mt || 0) > 1500;
-    M.forEach(([k, a, b]) => { const el = this.m3d[k]; if (!el) return; const still = !this._moving;
+    M.forEach(([k, a, b]) => { const el = this.m3d[k]; if (!el) return; const still = !this._moving; if (this.state.loader && !(this.st[k] && this.st[k].active === true)) return; /* behind the loader only the scene on screen builds */
       const on = el._sc ? t > a - 4.2 && t < b + 2.2 : (t > a - .5 || (still && free && t > a - 4)) && (t < b + .3 || (still && t < b + 2));
       if (on && !el._sc) { this._mt = now; free = false; }
       /* a scene that finishes building while on screen (a page opened straight onto it) fades in like a late plate instead of popping over its flat backdrop */
@@ -1062,7 +1063,7 @@ export class HomeEngine {
     // the name wipes in from CSS on first paint, so it shows before any of this code has loaded
     // the page only tears open once the first scene (sky, face, eye, skin) is painted, capped so a slow device is never stuck here
     // the cap is only a safety net for a stuck paint: opening early showed the page before the eye had painted
-    this.heroReady(15000).then(() => {
+    this.heroReady(15000).then(() => this._linkIn ? this.ready3d(6000) : null).then(() => {
       if (!this._alive) return;
       if (red) { const d = Math.max(100, 500 - (performance.now() - t0)); this.$('[data-loader]').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: d, fill: 'forwards' }); setTimeout(() => this.setState({ loader: false }), d + 750); this._introT0 = performance.now() + d + 400; return; }
       // a short hold so the name is seen; a returning visitor's plates come from the browser at once, so this is most of their wait
@@ -1073,6 +1074,13 @@ export class HomeEngine {
       R.animate([{ transform: 'translateX(0) rotate(0deg)', opacity: 1 }, { transform: 'translateX(62%) rotate(3deg)', opacity: .2 }], o);
       this._introT0 = performance.now() + d + 170; setTimeout(() => this.setState({ loader: false }), d + 800);
     });
+  }
+  /* a link into the page (#how-we-build) opens on a 3D scene: build it behind the loader and wait for it, capped, so the page never opens on that scene's bare backdrop */
+  ready3d(cap) {
+    if (!window.Scene3D || this._nogl || !this._alive) return null;
+    this._early3d = true; this.mounts(this.t || 0);
+    const ps = Object.keys(this.m3d).filter(k => this.m3d[k] && this.m3d[k]._sc && this.st[k] && this.st[k].active === true).map(k => this.m3d[k]._sc);
+    return ps.length ? Promise.race([Promise.all(ps), new Promise(r => setTimeout(r, cap))]) : null;
   }
   heroReady(cap) {
     const cvs = this._hero || [], t0 = performance.now();
