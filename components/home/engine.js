@@ -562,7 +562,7 @@ export class HomeEngine {
   w4() { /* the underwater hall is not part of this cut */ }
   /* the strip of sky and sand the board leaves behind on the left when it slides right; the slide eases in with the overhead view */
   boardShift(t) {
-    const f = this.bdx > 0 ? this.bdx * (t >= TBE ? 1 : 0) * (t >= QB ? 0 : 1 - (this.qs ? sm(0, .3, this.qs.p) : 0)) : 0, v = f > .05 ? f.toFixed(1) + 'px 0px' : 'none'; this._bf = f > .05 ? f : 0;
+    const f = this.bdx > 0 ? this.bdx * (t >= TBE ? 1 : 0) * (t >= QB ? 0 : 1 - (this.qs ? sm(0, .12, this.qs.p) : 0)) : 0, /* gone before the board's edge reaches the screen's side (p ~.13), or the shifted 3D layer's own edge cut the board in a straight line */ v = f > .05 ? f.toFixed(1) + 'px 0px' : 'none'; this._bf = f > .05 ? f : 0;
     [this.q5 && this.q5.clip, this.$('[data-ball6]'), this.q5 && this.q5.ql, this.wEl && this.wEl[5]].forEach(el => this.S(el, 'translate', v));
   }
   /* the side gutter every block lines up on; the stage cards sit under the beach headline */
