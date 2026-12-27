@@ -801,7 +801,7 @@ export class HomeEngine {
     const q7 = this.q7, q8 = this.q8, w0 = this.win0, D = this.decks.n8, W = this.W, H = this.H; if (!q7 || !q8 || !w0 || !D) return;
     const rc = q7.rcv, parts = [q8.plate, ...q8.n8c];
     /* until the room plate holds a night (its copy or the dark stand-in), the window frame's own glass is filled with that dark, so a window seen before the room has painted never shows the bare wall */
-    { const fr = q7.winframe || (q7.winframe = this.$('[data-winframe]')), bare = !(rc && rc._pv && (rc._w8 || rc._w8d === rc._pv)); this.S(fr, 'background', bare ? 'linear-gradient(180deg,#111830,#18213C 62%,#141B33 66%,#10162B)' : 'none'); }
+    { const fr = q7.winframe || (q7.winframe = this.$('[data-winframe]')), bare = t >= 24.1 ? parts.some(c => !c || !c._pv) : !(rc && rc._pv && (rc._w8 || rc._w8d === rc._pv)); /* past 24.1 the night world itself shows through the glass, so only missing night plates call for the dark (a page opened past 24.1 never gets the copy, and the glass stayed flat navy until 25.1) */ this.S(fr, 'background', bare ? 'linear-gradient(180deg,#111830,#18213C 62%,#141B33 66%,#10162B)' : 'none'); }
     if (!rc || !rc._pv || rc.width < 3 || t >= 24.1) return;
     const x = rc.getContext('2d'), win = () => { x.beginPath(); x.rect(w0[0], w0[1], w0[2] - w0[0], w0[3] - w0[1]); x.clip(); }, dark = () => { const g = x.createLinearGradient(0, w0[1], 0, w0[3]); g.addColorStop(0, '#111830'); g.addColorStop(.62, '#18213C'); g.addColorStop(.66, '#141B33'); g.addColorStop(1, '#10162B'); x.fillStyle = g; x.fillRect(w0[0], w0[1], w0[2] - w0[0], w0[3] - w0[1]); };
     /* the room plate can land before the night's plates (a load straight into the room, a resize): its window is then filled with the night's own
