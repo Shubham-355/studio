@@ -1009,7 +1009,7 @@ export class HomeEngine {
     const wi = this.worldAt(t);
     if (wi !== this._wi) {
       const pw = this._wi; this._wi = wi; const c = INK[wi] ? '#1E1B18' : '#F2EEE6';
-      const nav = this.ch.nav; if (nav) { if (nav._tr0 == null) nav._tr0 = nav.style.transition; nav.style.transition = wi === 6 || pw === 6 ? 'color 300ms ease,text-shadow 300ms ease' : nav._tr0; nav.style.color = c; { const lk = this.ch.links; if (lk) lk.style.textShadow = ''; } /* the small nav labels sit on a soft band in the opposite tone, fading into the scene below, so they hold AA contrast over every scene */ nav.style.textShadow = INK[wi] ? '0 0 2px rgba(251,246,234,.9),0 0 10px rgba(251,246,234,.7)' : '0 0 2px rgba(10,20,44,.85),0 0 12px rgba(10,20,44,.6)'; nav.style.backgroundImage = INK[wi] ? 'linear-gradient(180deg,rgba(242,236,224,.72),rgba(242,236,224,.5) 55%,rgba(242,236,224,0))' : 'linear-gradient(180deg,rgba(10,18,40,.55),rgba(10,18,40,.32) 55%,rgba(10,18,40,0))'; }
+      const nav = this.ch.nav; if (nav) { if (nav._tr0 == null) nav._tr0 = nav.style.transition; nav.style.transition = wi === 6 || pw === 6 ? 'color 300ms ease,text-shadow 300ms ease' : nav._tr0; nav.style.color = c; { const lk = this.ch.links; if (lk) lk.style.textShadow = ''; } /* no band behind the nav: a 2px edge in the opposite tone is enough to hold AA over the mid-toned scenes */ nav.style.textShadow = INK[wi] ? '0 0 2px rgba(251,246,234,.9)' : '0 0 2px rgba(10,20,44,.85)'; nav.style.backgroundImage = 'none'; }
       if (this.props.notes || this.q('notes') === '1') this.setState({ world: wi });
     }
     const pr = this.ch.prog; if (pr) this.S(pr, 'transform', `scaleX(${(t / TEND).toFixed(4)})`);
