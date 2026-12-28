@@ -137,6 +137,7 @@ export class HomeEngine {
     this._stgY = null; this.wEl = [1, 2, 3, 4, 5, 6, 7, 8].map(k => this.$(`[data-world="${k}"]`)); this.wEl.forEach(e => { if (e) { e._on = undefined; } });
     this.layout1(); this.layout2(); this.layout3(); this.layout4(); this.layout6(); this.layout7(); this.layout8();
     this.blocks = this.$$('[data-copy]').map(el => ({ el, m: el.dataset.copy === 'm', id: el.dataset.id, a: +el.dataset.a, b: +el.dataset.b, hero: el.hasAttribute('data-hero'), w: this.$$('[data-w]', el), v: -1 }));
+    this.eqStg(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this._alive && this.eqStg());
     this.dvEls = this.$$('[data-dove]'); this.fEls = this.$$('[data-founder]');
     this.fst = this.fEls.map(el => ({ ph: 0, hv: 0, orb: 0, th: this.$$('[data-th]', el), res: this.$('[data-res]', el), turn: this.$('[data-turn]', el), head: this.$('[data-head]', el), body: this.$('[data-body]', el), orbs: this.$$('[data-orb]', el), panel: this.$('[data-panel]', el) }));
     this.$$('[data-kscale]').forEach(el => el.style.zoom = this.n ? '1.1' : String(Math.min(1.45, this.H / 620)));
@@ -568,6 +569,9 @@ export class HomeEngine {
   /* the side gutter every block lines up on; the stage cards sit under the beach headline */
   gutter() { return this.n ? 16 : cl(this.W * .0444, 28, 64); }
   // on a phone the board fills the middle of the screen, so the stage text sits below it on the open planks
+  /* the five stage slips share the tallest one's height, so a swap between a two-line and a three-line slip never shows a second edge above or below */
+  eqStg() { const bs = (this.blocks || []).filter(b => /^stg/.test(b.id || '')), es = bs.map(b => b.el); if (!es.length) return; es.forEach(e => { e.style.minHeight = ''; });
+    const mh = Math.max(...es.map(e => e.offsetHeight)); if (!(mh > 0)) return; es.forEach(e => { e.style.minHeight = mh + 'px'; const d = e.offsetHeight - mh; if (d > 0) e.style.minHeight = (mh - d) + 'px'; }); bs.forEach(b => { b.h = 0; }); }
   stgSpot() { if (this.n) return [this.gutter(), 'bottom']; if (this._stgY == null) { const h = this.$('[data-bh]'); if (!h) return null; const r = h.getBoundingClientRect(); if (!(r.height > 0)) return null; this._stgY = r.bottom + 48; } return [this.gutter(), this._stgY]; }
   w5(t) {
     const W = this.W, H = this.H, q = this.q5, S = this.S6; if (!q || !S) return;
