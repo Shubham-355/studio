@@ -76,7 +76,8 @@ export default function Homepage({ studioName, motion = true, notes = false }: {
   const [copied, setCopied] = useState<false | "ok" | "failed">(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(copyTimer.current), []);
-  const email = `hello@${studioName.toLowerCase().replace(/[^a-z0-9]/g, "")}.com`;
+  // no public address yet: while this is empty every mailto, the copy button and the printed address stay hidden
+  const email = "";
   // says "copied" only once the clipboard has it; if the browser refuses, the button shows the address to copy by hand
   const copyEmail = () => {
     const done = (r: "ok" | "failed") => {
@@ -232,7 +233,7 @@ export default function Homepage({ studioName, motion = true, notes = false }: {
           <a href="#how-we-build" onClick={(e) => go("how", e)} className={s.menuLink}>How we build</a>
           <a href="#studio" className={s.menuLink}>Studio</a>
           <a href="#start" onClick={(e) => go("contact", e)} className={`${s.pill} ${s.pillMd} ${s.menuCta}`}>Tell us your idea</a>
-          <a href={`mailto:${email}`} className={s.menuMail}>{email}</a>
+          {email && <a href={`mailto:${email}`} className={s.menuMail}>{email}</a>}
         </div>
       )}
 

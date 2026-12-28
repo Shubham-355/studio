@@ -96,7 +96,7 @@ export default function Copy({ studioName, heroRow, L, email, copied, go, onFoun
       </section>
 
       <section id="how-we-build" data-copy data-a="13.6" data-b="16.76" className={`${s.copy} ${s.wide}`} style={{ top: L.tBeach, color: "var(--text)" }}>
-        <h2 data-hl data-bh className={s.display} style={{ maxWidth: L.wB, textShadow: "0 0 14px rgba(242,228,202,.95),0 0 32px rgba(242,228,202,.9),0 0 60px rgba(242,228,202,.7)" }}>
+        <h2 data-hl data-bh className={s.display} style={{ maxWidth: L.wB }}>
           <Words text="A pawn that / crosses the board / becomes *a queen.*" />
         </h2>
       </section>
@@ -109,7 +109,8 @@ export default function Copy({ studioName, heroRow, L, email, copied, go, onFoun
       ))}
 
       <section id="companies" data-copy data-a="18.3" data-b="19.1" className={`${s.copy} ${s.wide}`} style={{ top: L.t1, bottom: L.b1, color: "var(--text)" }}>
-        <h2 data-hl className={s.display} style={{ maxWidth: L.w1H, textShadow: "0 0 10px rgba(242,200,148,.95),0 0 22px rgba(242,200,148,.9),0 0 44px rgba(237,187,128,.75)" }}>
+        {/* a thin edge in the sky's own tone: invisible over the sky, it keeps the letters readable where they cross the dark arch wall */}
+        <h2 data-hl className={s.display} style={{ maxWidth: L.w1H, textShadow: "0 0 2px rgba(214,146,108,.95),0 0 6px rgba(214,146,108,.7)" }}>
           <Words text="They came in *overthinking.* / They left with *companies.*" />
         </h2>
       </section>
@@ -139,7 +140,7 @@ export default function Copy({ studioName, heroRow, L, email, copied, go, onFoun
       </div>
 
       <section data-copy data-a="23.05" data-b="24.15" className={`${s.copy} ${s.wide}`} style={{ top: L.tRoom, bottom: "auto", color: "var(--text)" }}>
-        <h2 data-hl className={s.display} style={{ maxWidth: L.wRoom, textShadow: "0 0 30px rgba(230,220,203,.9)" }}>
+        <h2 data-hl className={s.display} style={{ maxWidth: L.wRoom }}>
           <Words text="The company is yours. / *All of it.*" />
         </h2>
       </section>
@@ -156,8 +157,8 @@ export default function Copy({ studioName, heroRow, L, email, copied, go, onFoun
           <Ph><W>Bring</W> <W>the</W> <W>idea.</W></Ph> <Ph><W italic>We’ll build the company</W></Ph> <Ph><W italic>around it.</W></Ph>
         </h2>
         <div data-w className={s.ctaRow} style={{ flex: "initial" }}>
-          <a href={`mailto:${email}`} data-magnet className={`${s.pill} ${s.pillLg}`}>Tell us your idea</a>
-          <button onClick={onCopy} className={s.takeCard}><span aria-live="polite">{copied === "ok" ? "Copied to your clipboard" : copied === "failed" ? email : "Or take the card"}</span></button>
+          <a href={email ? `mailto:${email}` : undefined} aria-disabled={email ? undefined : true} data-magnet className={`${s.pill} ${s.pillLg}`}>Tell us your idea</a>
+          {email && <button onClick={onCopy} className={s.takeCard}><span aria-live="polite">{copied === "ok" ? "Copied to your clipboard" : copied === "failed" ? email : "Or take the card"}</span></button>}
         </div>
       </section>
       {/* the founder's hand offers a letter out of the tear: thumb behind it, fingers in front, a paper lip where the sleeve crosses the edge */}
@@ -166,7 +167,7 @@ export default function Copy({ studioName, heroRow, L, email, copied, go, onFoun
         data-copy="m"
         data-id="ccard"
         data-at="27.1"
-        href={`mailto:${email}`}
+        href={email ? `mailto:${email}` : undefined}
         onMouseEnter={() => onCard(true)}
         onMouseLeave={() => onCard(false)}
         onFocus={() => onCard(true)}
@@ -177,7 +178,7 @@ export default function Copy({ studioName, heroRow, L, email, copied, go, onFoun
         <span data-deckle aria-hidden className={s.deckle} />
         <span data-sheen aria-hidden className={s.sheen} />
         <span className={s.letter}>
-          <span data-w className={s.letterTo}>{email}</span>
+          <span data-w className={s.letterTo}>{email || studioName}</span>
           <span data-w className={s.letterNote}>Write any time. A founder at the studio replies within a day.</span>
         </span>
       </a>
@@ -200,7 +201,7 @@ export default function Copy({ studioName, heroRow, L, email, copied, go, onFoun
           {SOCIAL.map((x) => (x.url ? <a key={x.name} href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a> : <span key={x.name}>{x.name}</span>))}
         </div>
         <div data-w className={s.footCol}>
-          <a href={`mailto:${email}`}>{email}</a>
+          {email && <a href={`mailto:${email}`}>{email}</a>}
           <span className={s.eyebrow} style={{ lineHeight: 2.4 }}>© 2026</span>
         </div>
       </footer>
