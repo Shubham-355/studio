@@ -92,6 +92,35 @@ export class HomeEngine {
   pf(f) { return this._rm ? 1 : f; }
   /* the night's cloud cards drift on their own clock, which only runs while the night fills the screen: seen through the room's window they hold
      still, so they always match the copy of them painted into the room plate's window */
+  /* the night's framing from the room to the landing, as [scale, x, y] on screen. Until 24.1 it is the room's framing (nf0) under the room's dolly (zc
+     about the centre). Over the flight it moves in step with the frame's zoom (u: 0 to 1 as the frame grows from 1.05 to pane.z, so the frame's edges
+     always run ahead of it and the moon never slips behind the wall): the moon glides from the sash to its own place and the night grows to full size
+     (a little ahead of the glide, which keeps it over the glass), both done by 25.0 with the frame. The night seen through the glass, the flight and the
+     landing are one picture */
+  nf8(t) {
+    const W = this.W, H = this.H, f = this.nf0, M = this.mc8, pn = this.pane; if (!f || !M || !pn || t >= 25.1) return [1, 0, 0];
+    const C = [W / 2, H / 2], R = pn.z / 1.05, u = t < 24.1 ? 0 : (Math.pow(R, sm(24.1, 25, t)) - 1) / (R - 1), us = 1 - (1 - u) * (1 - u);
+    const zc = t < 24.1 ? 1 + lin(22.9, 24.1, t) * .05 : mx(1.05, 1, us), s = Math.pow(f.s, 1 - us);
+    const o = [0, 1].map(k => C[k] * (1 - zc) + zc * (mx(f.s * M[k] + f.o[k], M[k], u) - s * M[k]));
+    return [zc * s, o[0], o[1]];
+  }
+  /* while the night is drawn smaller than the screen (the room and the flight), the glass can reach past the plate's edges once the frame is large:
+     a band of the plate mirrored at its sides and top lies behind it there, painted once per plate */
+  wrap8(t) {
+    const q = this.q8, cv = q && q.wrap, pl = q && q.plate; if (!cv) return; const on = t < 25.1 && this.nf0 && this.nf0.s < 1;
+    this.S(cv, 'visibility', on ? 'visible' : 'hidden'); if (!on || !pl || !pl._pv || pl.width < 3 || cv._pv === pl._pv) return;
+    const W = this.W, H = this.H, d = Math.max(.25, Math.min(1, pl.width / W * .75)); cv.width = Math.round(W * 1.9 * d); cv.height = Math.round(H * 1.9 * d);
+    const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
+    try { for (const ix of [-1, 0, 1]) for (const iy of [-1, 0]) { if (!ix && !iy) continue; x.setTransform(d * (ix ? -1 : 1), 0, 0, d * (iy ? -1 : 1), d * (W * .45 + (ix > 0 ? 2 * W : 0)), d * H * .4); x.drawImage(pl, 0, 0, W, H * 1.5); } } catch { return; }
+    /* above the plate a mirror showed stars in pairs about its top edge, so the sky there is the plate's top colour with stars of its own */
+    try { const px = pl.getContext('2d').getImageData(0, 0, pl.width, Math.min(4, pl.height)).data; let c = [0, 0, 0], m = 0; for (let i = 0; i < px.length; i += 4) { c[0] += px[i]; c[1] += px[i + 1]; c[2] += px[i + 2]; m++; }
+      c = c.map(v => Math.round(v / Math.max(1, m))); x.setTransform(d, 0, 0, d, d * W * .45, d * H * .4); x.fillStyle = `rgb(${c})`; x.fillRect(-W * .45, -H * .4, W * 1.9, H * .4);
+      const r = window.Painter.rng(5), N = Math.round(W * 1.9 * H * .4 / 3000); for (let i = 0; i < N; i++) { const sx = -W * .45 + r() * W * 1.9, sy = -r() * H * .4, b = Math.pow(r(), 3), rr = .5 + b * 1.4;
+        x.fillStyle = `rgba(248,244,236,${(.25 + b * .7).toFixed(3)})`; x.beginPath(); x.arc(sx, sy, rr, 0, 7); x.fill(); } } catch { /* keep the mirror */ }
+    cv._pv = pl._pv;
+  }
+  /* the night plate's options: horizon, and where the moon hangs (centre and a radius that covers its pointer drift), which the stars stay out of */
+  nightOpt() { const W = this.W, H = this.H, M = this.mc8 || [0, 0], ms = this.ms8 || 0; return { hy: .413, mx: this.g8.mx, my: M[1] / (H * 1.5), mr: (.42 * ms + 30) / W }; }
   drift8(i) { return this._rm ? 0 : 36 * Math.sin((this._dclk || 0) * [2, 3.5, 5][i] / 36 + i * 1.7); }
   // The torn sky's shadow on the face, painted once: a warm vignette inside the hole, a soft cast shadow and the paper's cut edge.
   tearShadow(inn, out) {
@@ -286,14 +315,17 @@ export class HomeEngine {
     this.room = n ? { b: [.1, .14, .9, .66], win: [.42, .2, .74, .5] } : { b: [.2, .1, .8, .7], win: [.555, .26, .695, .66] }
     /* the room plate is painted from the hand-off camera (horizon and focal length of the arcade), so its floor, walls and ceiling meet where the 3D room's do */
     Object.assign(this.room, { hy: this.hy6 / H, F: this.F6 / H });
-    this.winDx = (this.room.win[0] - (n ? .52 : .62)) * W; /* the night layer follows the window's move so the view inside it is unchanged */
     const [x0, y0, x1, y1] = this.room.win.map((v, i) => v * (i % 2 ? H : W)); this.win0 = [x0, y0, x1, y1];
     const fr = this.$('[data-winframe]'); if (fr) Object.assign(fr.style, { left: (x0 - 14) + 'px', top: (y0 - 14) + 'px', width: (x1 - x0 + 28) + 'px', height: (y1 - y0 + 28) + 'px' });
     ['[data-winsill]', '[data-winglass]', '[data-winsky]'].forEach(sl => { const e = this.$(sl); if (e) e.style.display = n ? 'none' : ''; });
     { const sk = this.$('[data-winsky]'); if (sk && !n && fr) this.winSky(sk, fr.clientWidth, fr.clientHeight); }
     const qb = this.$('[data-3d="roomqueen"]'); if (qb) Object.assign(qb.style, n ? { left: '-4%', top: '18%', width: '64%', height: '66%' } : { left: '32%', top: '4%', width: '30%', height: '92%' });
     const tb = this.$('[data-table]'); if (tb) Object.assign(tb.style, n ? { left: '80%', top: '64%', display: '' } : { display: 'none' });
-    const pw = (x1 - x0) * .5, ph = (y1 - y0) * .56; this.pane = { x: x0 + (x1 - x0) * .25, y: y0 + (y1 - y0) * .72, z: 1.2 * Math.max(W / pw, H / ph) };
+    /* the flight ends inside the lower-left pane. Its clear glass is the pane less what the frame lays over it (casing and inset shading 5 px at the
+       left, half the mullion and its edge 6 px at the right, half the transom and its shadow 12 px at the top, the sill shading 3 px at the bottom), and all
+       of that grows with the zoom, so the final zoom is sized from the clear glass plus a margin: the whole frame is off screen before the room is let go */
+    const pw = (x1 - x0) * .5, ph = (y1 - y0) * .56, pm = Math.max(32, W * .04);
+    this.pane = { x: x0 + pw / 2 - .5, y: y0 + (y1 - y0) * .72 + 4.5, z: Math.max((W + 2 * pm) / (pw - 11), (H + 2 * pm) / (ph - 15)) };
     this._lqB = null; this._spB = null; this.q7 = { leafBw: this.$('[data-leafbw]', w7), leafB: this.$('[data-leafb]', w7), world: w7, cam: this.$('[data-cam]', w7), wincam: this.$('[data-wincam]'), rcv: w7.querySelector('[data-paint="room"]') };
   }
   layout8() {
@@ -301,8 +333,13 @@ export class HomeEngine {
     const rx = n ? W * .28 : Math.min(W * .17, 260);
     const g = this.g8 = { cx: n ? W * .7 : W * .72, cy: n ? H * .22 : H * .42, rx, ry: rx * .82, ks: n ? Math.min(.58, H / 1300) : Math.min(1.4, H / 700), mx: n ? .42 : .3 };
     this.ctear = this.ctear && this.ctear.fib ? this.ctear : P.ragged6(29);
-    const ms = n ? 72 : 150, moon = this.$('[data-moon]', w8); if (moon) Object.assign(moon.style, { width: ms + 'px', height: ms + 'px' });
-    this.moon0 = [W * g.mx - ms / 2, H * (n ? .095 : .2) - ms / 2];
+    const ms = this.ms8 = n ? 72 : 150, moon = this.$('[data-moon]', w8); if (moon) Object.assign(moon.style, { width: ms + 'px', height: ms + 'px' });
+    this.moon0 = [W * g.mx - ms / 2, H * (n ? .095 : .2) - ms / 2]; this.mc8 = [W * g.mx, H * (n ? .095 : .2)];
+    /* how the room's window frames this night (until the camera reaches the glass): the night drawn smaller, so the moon sits in the upper part of the
+       left sash, its path on the sea below it and the horizon about four fifths down the glass. The flight to the glass then grows it to full size
+       (nf8), so the night seen from the room is the one the camera lands on */
+    { const w0 = this.win0; if (w0) { const ww = w0[2] - w0[0], wh = w0[3] - w0[1], ay = n ? .12 : .2, hw = n ? .84 : .78, M = this.mc8, s = (hw - ay) * wh / (H * .62 - M[1]);
+      this.nf0 = { s, o: [w0[0] + .27 * ww - s * M[0], w0[1] + ay * wh - s * M[1]] }; } else this.nf0 = { s: 1, o: [0, 0] }; }
     // moonlit cloud cards over the night sea: a band on the horizon, a mid layer and a near one
     const NC = this.pal().night, hz8 = H * .62;
     this.decks.n8 = [
@@ -311,7 +348,7 @@ export class HomeEngine {
       { w: W * 1.2, h: H * .5, k: .45, x0: -.1 * W, y0: -H * .06, f: 1.4, seed: 47, col: Object.assign({ blur: 3 }, NC), list: n ? [[.04, .3, .1]] : [[.02, .36, .06], [.99, .22, .05]] },
     ];
     this.$$('[data-n8c]', w8).forEach(cv => { const L = this.decks.n8[+cv.dataset.l]; if (L) Object.assign(cv.style, { left: L.x0 + 'px', top: L.y0 + 'px', width: L.w + 'px', height: L.h + 'px' }); });
-    this.q8 = { world: w8, ncl: this.$('[data-ncl]', w8), n8c: this.$$('[data-n8c]', w8), cam: this.$('[data-cam]', w8), plate: this.$('[data-nightplate]', w8), rimcv: this.$('[data-crimcv]', w8), moon, refl: this.$('[data-reflect]', w8) };
+    this.q8 = { world: w8, ncl: this.$('[data-ncl]', w8), n8c: this.$$('[data-n8c]', w8), cam: this.$('[data-cam]', w8), plate: this.$('[data-nightplate]', w8), rimcv: this.$('[data-crimcv]', w8), moon, refl: this.$('[data-reflect]', w8), wrap: this.$('[data-nightwrap]', w8) };
     const T = this.ctear, inn = T.at(g.cx, g.cy, g.rx, g.ry, 0), out = T.at(g.cx, g.cy, g.rx, g.ry, 1); this.ct8 = out; this._k8 = null; this._rip = null;
     // the torn paper rim is painted once at full size; opening and closing the tear only scales it
     const rc = this.q8.rimcv; if (rc) { const d = Math.min(2, devicePixelRatio || 1); rc.width = Math.round(W * d); rc.height = Math.round(H * d); rc.style.transformOrigin = `${g.cx.toFixed(1)}px ${g.cy.toFixed(1)}px`; rc.style.visibility = 'hidden'; try { P.tearRim6(rc.getContext('2d'), inn, out, T, g.cx, g.cy, d); } catch (e) { console.warn('rim8: ' + e.message); } }
@@ -411,7 +448,7 @@ export class HomeEngine {
       [2, 'b6gull', cv => P.gull6(cv)],
       [5, 'desert', cv => P.arcade7(cv, { hy: .56, F: n ? .52 : .9, xw: n ? 1.3 : 2.6 })], [5, 'founder', cv => P.founder7(cv, +cv.dataset.v)], [5, 'head', cv => P.head7(cv, +cv.dataset.v)], [5, 'thought', cv => P.thought7(cv, cv.dataset.kind)], [5, 'resolved', cv => P.resolved(cv, +cv.dataset.v)], [5, 'planet', cv => P.planet(cv, cv.dataset.col)],
       [6, 'room', cv => P.room(cv, R)],
-      [7, 'night', cv => P.nightSea(cv, { hy: .413, mx: this.g8.mx })], [7, 'morning', cv => P.morning9(cv, this.tearSky())], [7, 'moon', cv => P.moon(cv)],
+      [7, 'night', cv => P.nightSea(cv, this.nightOpt())], [7, 'morning', cv => P.morning9(cv, this.tearSky())], [7, 'moon', cv => P.moon(cv)],
     ];
     // The heavy plates (up to several seconds of brushwork each) are painted in a worker when the browser allows it.
     // Each entry says which painter to call there and with what; non-plain inputs are rebuilt worker-side.
@@ -424,7 +461,7 @@ export class HomeEngine {
       skin: () => ['skinField6', [g.PW, g.PH, { $eye: [g.fw, g.fh] }, g.ox, g.oy]],
       a8sky: () => ['apple9Sky', [this.g2]], room: () => ['room', [R]],
       desert: () => ['arcade7', [{ hy: .56, F: n ? .52 : .9, xw: n ? 1.3 : 2.6 }]], founder: cv => ['founder7', [+cv.dataset.v]],
-      night: () => ['nightSea', [{ hy: .413, mx: this.g8.mx }]], morning: () => ['morning9', [this.tearSky()]],
+      night: () => ['nightSea', [this.nightOpt()]], morning: () => ['morning9', [this.tearSky()]],
     };
     const remote = canPaintRemotely() && !this.q('noworker');
     const at = parseFloat(this.q('at')), aw = isNaN(at) ? -1 : this.worldAt(at);
@@ -817,7 +854,7 @@ export class HomeEngine {
      plate's window, so the view through the door, the room and the walk to the glass all show one picture */
   win8(t) {
     const q7 = this.q7, q8 = this.q8, w0 = this.win0, D = this.decks.n8, W = this.W, H = this.H; if (!q7 || !q8 || !w0 || !D) return;
-    const rc = q7.rcv, parts = [q8.plate, ...q8.n8c];
+    const rc = q7.rcv, parts = [q8.plate, ...q8.n8c, q8.moon];
     /* until the room plate holds a night (its copy or the dark stand-in), the window frame's own glass is filled with that dark, so a window seen before the room has painted never shows the bare wall */
     { const fr = q7.winframe || (q7.winframe = this.$('[data-winframe]')), bare = t >= 24.1 ? parts.some(c => !c || !c._pv) : !(rc && rc._pv && (rc._w8 || rc._w8d === rc._pv)) || this.fadingIn(rc) || !!(q7.world.getAnimations && q7.world.getAnimations().length); /* also while the room's pale backdrop fades off a late 3D room (room7) */ /* past 24.1 the night world itself shows through the glass, so only missing night plates call for the dark (a page opened past 24.1 never gets the copy, and the glass stayed flat navy until 25.1) */ this.S(fr, 'background', bare ? 'linear-gradient(180deg,#111830,#18213C 62%,#141B33 66%,#10162B)' : 'none'); }
     if (!rc || !rc._pv || rc.width < 3 || t >= 24.1) return;
@@ -835,11 +872,11 @@ export class HomeEngine {
     if (rc._w8 !== key) rc._w8f = (rc._w8d === rc._pv || rc._w8 == null) && seen ? 1 : 0; /* over the stand-in, or over the frame's own dark when this is the first night the plate gets */
     if (rc._w8f && now - (rc._w8ft || 0) < 70) return;
     const a = rc._w8f ? [1 / 4, 1 / 3, 1 / 2, 1][rc._w8f - 1] : 1;
-    const z = 1.22, ty = -H * .06, tx = this.winDx || 0, v8 = this._rm ? 0 : H * .08;
+    const f = this.nf0 || { s: 1, o: [0, 0] }, v8 = this._rm ? 0 : H * .08, ms = this.ms8 || 0;
     x.save(); x.setTransform(rc.width / W, 0, 0, rc.height / H, 0, 0); win(); if (rc._w8f === 1 && rc._w8d !== rc._pv) dark(); x.globalAlpha = a;
     if (a === 1) { x.fillStyle = '#141B33'; x.fillRect(w0[0], w0[1], w0[2] - w0[0], w0[3] - w0[1]); }
-    x.translate(W / 2 * (1 - z) + tx, H / 2 * (1 - z) + ty); x.scale(z, z);
-    try { x.drawImage(q8.plate, 0, 0, W, H * 1.5); q8.n8c.forEach((cv, i) => { const L = D[+cv.dataset.l]; if (L) x.drawImage(cv, L.x0 + this.drift8(i), L.y0 + v8 * this.pf(L.f), L.w, L.h); }); } catch { /* a plate not ready to draw: try again next frame */ x.restore(); return; }
+    x.translate(f.o[0], f.o[1]); x.scale(f.s, f.s);
+    try { x.drawImage(q8.plate, 0, 0, W, H * 1.5); q8.n8c.forEach((cv, i) => { const L = D[+cv.dataset.l]; if (L) x.drawImage(cv, L.x0 + this.drift8(i), L.y0 + v8 * this.pf(L.f), L.w, L.h); }); if (ms && this.moon0) x.drawImage(q8.moon, this.moon0[0], this.moon0[1], ms, ms); } catch { /* a plate not ready to draw: try again next frame */ x.restore(); return; }
     x.restore(); rc._pv += 1; rc._w8d = -1; rc._w8 = [rc._pv, ...parts.map(c => c._pv), (this._dclk || 0).toFixed(3), W, H, this._rm ? 1 : 0].join();
     if (rc._w8f) { rc._w8ft = now; rc._w8f = rc._w8f < 4 ? rc._w8f + 1 : 0; }
   }
@@ -914,7 +951,8 @@ export class HomeEngine {
       const w = this.win0; this.win = [A[0] + w[0] * kb, A[1] + w[1] * kb, A[0] + w[2] * kb, A[1] + w[3] * kb]; return;
     }
     q.world.style.clipPath = 'none';
-    const e6 = sm(21.9, 22.9, t), dol = lin(22.9, 24.1, t), e7 = sm(24.1, 25.1, t), C = [W / 2, H / 2];
+    /* the zoom through the pane is done by 25.0 (it leaves the screen about 24.9), so the last tenth is night only and nothing that switches off at 25.1 is still in view */
+    const e6 = sm(21.9, 22.9, t), dol = lin(22.9, 24.1, t), e7 = sm(24.1, 25, t), C = [W / 2, H / 2];
     const z0 = mx(1.3, 1, e6) * (1 + dol * .05), pane = this.pane;
     const w0 = [C[0] + (pane.x - C[0]) * z0, C[1] + (pane.y - C[1]) * z0], Sm = Math.pow(pane.z / 1.05, e7);
     const z = z0 * Sm, A = [0, 1].map(k => w0[k] + (C[k] * (1 - z0) - w0[k]) * Sm + (C[k] - w0[k]) * e7);
@@ -925,13 +963,15 @@ export class HomeEngine {
   w8(t) {
     const W = this.W, H = this.H, q = this.q8, g = this.g8, P = window.Painter; if (!q) return;
     let w = this.win; if (t < 22.9) { const g = this.gap; w = t >= 22.3 && g && w ? [Math.max(w[0], g[0]), Math.max(w[1], g[1]), Math.min(w[2], g[2]), Math.min(w[3], g[3])] : null; if (!w || w[2] - w[0] < 1 || w[3] - w[1] < 1) w = [0, 0, 0, 0]; } else if (t < 24.1 && !w) w = [0, 0, 0, 0]; this.S(q.world, 'opacity', t < 24.1 ? sm(22.9, 23.25, t).toFixed(3) : '1'); q.world.style.clipPath = t < 25.1 && w ? `polygon(${w[0].toFixed(1)}px ${w[1].toFixed(1)}px,${w[2].toFixed(1)}px ${w[1].toFixed(1)}px,${w[2].toFixed(1)}px ${w[3].toFixed(1)}px,${w[0].toFixed(1)}px ${w[3].toFixed(1)}px)` : 'none';
-    const e7 = sm(24.1, 25.1, t), z = mx(1.22, 1, e7), foot = sm(27.7, 28.5, t), ty = -H * .36 * foot - H * .06 * (1 - e7), tx = (this.winDx || 0) * (1 - e7);
-    /* the room plate holds a copy of this night in its window, taken at this framing with the room at rest (t 22.9). From there the room dollies in
-       (1 to 1.05 by 24.1), so the night follows that same zoom and lies exactly on its copy while it fades in over it (two skies a few px apart showed
-       doubled stars and a seam at the glass); from 24.1 the extra zoom eases out over the flight to the glass, so the night ends where it always has */
-    const zc = t < 22.9 ? 1 : t < 24.1 ? 1 + lin(22.9, 24.1, t) * .05 : mx(1.05, 1, e7);
-    this.S(q.cam, 'transform', `translate(${(W / 2 * (1 - zc) + zc * (W / 2 * (1 - z) + tx)).toFixed(1)}px,${(H / 2 * (1 - zc) + zc * (H / 2 * (1 - z) + ty)).toFixed(1)}px) scale(${(zc * z).toFixed(4)})`);
-    const fm = this._rm ? 0 : 1; this.S(q.moon, 'transform', `translate(${(this.moon0[0] + (this.mx || 0) * 12 * fm).toFixed(1)}px,${(this.moon0[1] + (this.my || 0) * 8 * fm).toFixed(1)}px)`);
+    const z = 1, foot = sm(27.7, 28.5, t), ty = -H * .36 * foot;
+    /* the room plate holds a copy of this night in its window, taken at the room's framing (nf8) with the room at rest (t 22.9). From there the room
+       dollies in (1 to 1.05 by 24.1), so the night follows that same zoom and lies exactly on its copy while it fades in over it (two skies a few px apart
+       showed doubled stars and a seam at the glass); over the flight to the glass it grows into the night the camera lands on */
+    const nf = this.nf8(t);
+    this.S(q.cam, 'transform', t < 25.1 ? `translate(${nf[1].toFixed(1)}px,${nf[2].toFixed(1)}px) scale(${nf[0].toFixed(4)})` : `translate(0px,${ty.toFixed(1)}px) scale(1)`);
+    this.wrap8(t);
+    /* the moon answers the pointer only once the camera is on its way to the glass (the copy in the room's window has it at rest) */
+    const fm = this._rm ? 0 : sm(24.1, 25.1, t); this.S(q.moon, 'transform', `translate(${(this.moon0[0] + (this.mx || 0) * 12 * fm).toFixed(1)}px,${(this.moon0[1] + (this.my || 0) * 8 * fm).toFixed(1)}px)`);
     const v8 = this._rm ? 0 : cl(-(t - 26.6) * H * .03, -H * .08, H * .08);
     { const nw = this.now || 0; if (t >= 24.1 && this._dlast != null) this._dclk = (this._dclk || 0) + Math.min(.1, Math.max(0, nw - this._dlast)); this._dlast = nw; }
     q.n8c.forEach((cv, i) => { const L = this.decks.n8 && this.decks.n8[i]; if (L) this.S(cv, 'transform', `translate(${this.drift8(i).toFixed(1)}px,${(v8 * this.pf(L.f)).toFixed(1)}px)`); });
@@ -960,7 +1000,8 @@ export class HomeEngine {
     }
     if (this.cardSheen) this.S(this.cardSheen, 'opacity', (hv * .9).toFixed(3));
     this.mv.ccard = on ? 1 : 0;
-    this.S(q.refl, 'transform', `translateX(${(Math.sin(this.now * .7) * 5).toFixed(1)}px)`);
+    /* the name's reflection lies below the screen at full size; while the night is drawn smaller (the room and the flight) it would show at the foot of the glass */
+    this.S(q.refl, 'visibility', t < 25.1 ? 'hidden' : 'visible'); this.S(q.refl, 'transform', `translateX(${(Math.sin(this.now * .7) * 5).toFixed(1)}px)`);
   }
   dovePos(k, t) {
     const B = this.B, t0 = 4.2 + k * .09, u = lin(t0, t0 + .95, t); if (!B || u <= 0 || u >= 1) return null;

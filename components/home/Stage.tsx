@@ -293,6 +293,8 @@ export default function Stage({ studioName, narrow, reflSize, tagW, tagT, tagNot
           <div data-armback aria-hidden style={{ position: "absolute", left: 0, top: 0, width: 0, height: 0, visibility: "hidden", willChange: "transform", transformOrigin: "0 0", pointerEvents: "none" }}>
             <svg data-armsvg="back" width="1" height="1" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }} />
           </div>
+          {/* the plate mirrored at its sides and top, behind it while the room's window shows the night smaller than the screen (engine wrap8) */}
+          <canvas data-nightwrap aria-hidden className={s.abs} style={{ left: "-45%", top: "-40%", width: "190%", height: "190%", visibility: "hidden", pointerEvents: "none" }} />
           <canvas data-paint="night" data-nightplate aria-hidden className={s.abs} style={{ width: "100%", height: "150%" }} />
           {/* moonlit cloud cards, cut by the same tear as the night plate */}
           <div data-ncl className={s.abs} style={{ width: "100%", height: "150%", overflow: "hidden", pointerEvents: "none" }}>
