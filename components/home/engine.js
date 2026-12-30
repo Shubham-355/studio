@@ -133,7 +133,9 @@ export class HomeEngine {
 
   /* ---------- layout ---------- */
   relayout(repaint) {
-    this.W = innerWidth; this.H = innerHeight; this.n = this.state.narrow;
+    /* the stage is fixed to the layout viewport, so a classic scrollbar takes its width off the stage (and off every 3D canvas) but not off innerWidth:
+       measuring with innerWidth put every DOM layer (the room seen through the door, the window frame, the door's clip) 7 to 8 px right of the 3D scene */
+    this.W = document.documentElement.clientWidth || innerWidth; this.H = innerHeight; this.n = this.state.narrow;
     this._stgY = null; this.wEl = [1, 2, 3, 4, 5, 6, 7, 8].map(k => this.$(`[data-world="${k}"]`)); this.wEl.forEach(e => { if (e) { e._on = undefined; } });
     this.layout1(); this.layout2(); this.layout3(); this.layout4(); this.layout6(); this.layout7(); this.layout8();
     this.blocks = this.$$('[data-copy]').map(el => ({ el, m: el.dataset.copy === 'm', id: el.dataset.id, a: +el.dataset.a, b: +el.dataset.b, hero: el.hasAttribute('data-hero'), w: this.$$('[data-w]', el), v: -1 }));
@@ -281,7 +283,9 @@ export class HomeEngine {
   }
   layout7() {
     const W = this.W, H = this.H, n = this.n, w7 = this.wEl[6]; if (!w7) return;
-    this.room = n ? { b: [.1, .14, .9, .66], win: [.42, .2, .74, .5] } : { b: [.2, .1, .8, .7], win: [.555, .26, .695, .66] };
+    this.room = n ? { b: [.1, .14, .9, .66], win: [.42, .2, .74, .5] } : { b: [.2, .1, .8, .7], win: [.555, .26, .695, .66] }
+    /* the room plate is painted from the hand-off camera (horizon and focal length of the arcade), so its floor, walls and ceiling meet where the 3D room's do */
+    Object.assign(this.room, { hy: this.hy6 / H, F: this.F6 / H });
     this.winDx = (this.room.win[0] - (n ? .52 : .62)) * W; /* the night layer follows the window's move so the view inside it is unchanged */
     const [x0, y0, x1, y1] = this.room.win.map((v, i) => v * (i % 2 ? H : W)); this.win0 = [x0, y0, x1, y1];
     const fr = this.$('[data-winframe]'); if (fr) Object.assign(fr.style, { left: (x0 - 14) + 'px', top: (y0 - 14) + 'px', width: (x1 - x0 + 28) + 'px', height: (y1 - y0 + 28) + 'px' });
@@ -750,8 +754,10 @@ export class HomeEngine {
     this.d6 = { cz: cm.C[2] }; this.gap = null; this.gapPoly = null;
     const P = (x, y, z) => { const p = pj(x, y, z); return p[2] > .02 ? p : null; };
     /* the room fills the opening from the frame's front edge, so its walls, ceiling and floor meet the jambs, lintel and threshold edge to edge */
-    const ZR = DZF, fo = [P(-DHW, DHH, ZR), P(DHW, DHH, ZR), P(DHW, DTS, ZR), P(-DHW, DTS, ZR)], lq = this.leafQuad(P, th);
-    /* measured at the back of the frame (DZF), so the clip stays valid while the camera passes the door plane on its way to the hand-off */
+    /* measured where the opening's inner faces end (scene3d: 2 mm inside the jambs and lintel, 2 cm past the wall's back face, on the leaf's line), so
+       the room's cards, piece and window frame never lie over the jambs' inner faces (clipped at the front of those faces, they overlapped them by up to
+       6 px, a white sliver of window frame on the right jamb); still ahead of the camera all the way to the hand-off */
+    const ZR = DZF + .02, IW = DHW - .002, fo = [P(-IW, DHH - .002, ZR), P(IW, DHH - .002, ZR), P(IW, DTS, ZR), P(-IW, DTS, ZR)], lq = this.leafQuad(P, th);
     if (fo.every(Boolean)) {
       const fx = fo.map(p => p[0]), fy = fo.map(p => p[1]); this.gap = [Math.min(...fx), Math.min(...fy), Math.max(...fx), Math.max(...fy)];
       this.S(q.door, 'visibility', 'hidden'); this.S(q.leafw, 'visibility', 'hidden');
@@ -766,6 +772,8 @@ export class HomeEngine {
     else { this.S(q.door, 'visibility', 'hidden'); this.S(q.leafw, 'visibility', 'hidden'); }
     this.S(q.train, 'transform', `translate(${(((this.now * 22) % (W * 1.5)) - W * .25).toFixed(1)}px,${(hy - 10).toFixed(1)}px)`);
   }
+  /* a plate still fading in after landing late: see-through, so what it covers must stay covered (the window frame's glass went the room backdrop's pale) */
+  fadingIn(cv) { if (!cv || !cv.getAnimations) return false; for (const a of cv.getAnimations()) { const k = a.effect && a.effect.getKeyframes ? a.effect.getKeyframes() : []; if (k.length && +k[0].opacity === 0) return true; } return false; }
   /* door leaf: hinge on the screen-left jamb (world +x), swings inward; 4 projected corners: hinge-top, free-top, free-bottom, hinge-bottom */
   leafQuad(P, th) { const c = Math.cos(th), s = Math.sin(th), L = 2 * DHW + .009, x0 = DHW + .012, y0 = DHH - .003, y1 = DTS + .003, lp = (u, v) => P(x0 - u * L * c, y0 - v * (y0 - y1), DZL + u * L * s); return [lp(0, 0), lp(1, 0), lp(1, 1), lp(0, 1)]; }
   h3d(w, h, p) { const [x0, y0] = p[0], [x1, y1] = p[1], [x2, y2] = p[2], [x3, y3] = p[3];
@@ -776,7 +784,13 @@ export class HomeEngine {
     if (!el._k) { el._k = { lsh: el.querySelector('[data-lsh]'), lsh2: el.querySelector('[data-lsh2]'), ldk: el.querySelector('[data-ldk]') }; this.paintDoor(el.querySelector('[data-leafcv]')); }
     this.S(el, 'visibility', 'visible'); this.S(el, 'transform', this.h3d(480, 944, lq));
     const K = el._k, sh = (1 - sm(0, .35, sw)).toFixed(3); this.S(K.lsh, 'opacity', sh); this.S(K.lsh2, 'opacity', sh); this.S(K.ldk, 'opacity', (.06 + .3 * sm(0, .6, sw)).toFixed(3)); }
-  room7(q, on) { if (q._r7 === on) return; q._r7 = on; if (q.rcv) { q.rcv.style.willChange = 'opacity'; q.rcv.style.opacity = on ? '0' : ''; } q.world.style.background = on ? 'transparent' : '#E6DCCB';
+  room7(q, on, ok) { const late = on && q._r7 === false && q._r7ok === false; q._r7ok = ok; if (q._r7 === on) return; q._r7 = on; if (q.rcv) { q.rcv.style.willChange = 'opacity'; q.rcv.style.opacity = on ? '0' : ''; } q.world.style.background = on ? 'transparent' : '#E6DCCB';
+    /* the 3D room arrives after the page opened straight into the doorway (its plate was still painting): the flat stand-in fades off it in 450 ms rather than
+       vanishing in one frame. The swap at the hand-off (t 22.9), where the two are the same picture, stays immediate */
+    if (late && !this.red() && this.wEl[6] && this.wEl[6]._on) { const o = { duration: 450, easing: 'ease-out' }, an = q.rcv ? q.rcv.getAnimations() : [], shown = q.rcv && q.rcv._pv && !an.length; an.forEach(a => a.cancel());
+      /* a plate already on screen fades off the 3D room by itself (fading the room's backdrop under it too washed its dark window pale); a plate still landing, or none
+         yet, is not shown at all and the bare backdrop fades instead */
+      if (shown) q.rcv.animate([{ opacity: 1 }, { opacity: 0 }], o); else q.world.animate([{ backgroundColor: '#E6DCCB' }, { backgroundColor: 'rgba(230,220,203,0)' }], o); }
     if (!on && q.lay) q.lay.forEach(([el]) => { this.S(el, 'translate', 'none'); this.S(el, 'scale', 'none'); }); }
   leafB() { const q = this.q7; if (!q || !q.leafB) return; const on = false; this.S(q.leafBw, 'visibility', on ? 'visible' : 'hidden'); if (!on) return;
     if (!this._lqB) { const z = pathc(99), pj = this.proj6({ C: [0, 1, z], L: [0, 1, z + 1], fov: this.fovW, oy: .06 }); this._lqB = this.leafQuad((x, y, zz) => { const p = pj(x, y, zz); return p[2] > .02 ? p : null; }, DSW); }
@@ -805,7 +819,7 @@ export class HomeEngine {
     const q7 = this.q7, q8 = this.q8, w0 = this.win0, D = this.decks.n8, W = this.W, H = this.H; if (!q7 || !q8 || !w0 || !D) return;
     const rc = q7.rcv, parts = [q8.plate, ...q8.n8c];
     /* until the room plate holds a night (its copy or the dark stand-in), the window frame's own glass is filled with that dark, so a window seen before the room has painted never shows the bare wall */
-    { const fr = q7.winframe || (q7.winframe = this.$('[data-winframe]')), bare = t >= 24.1 ? parts.some(c => !c || !c._pv) : !(rc && rc._pv && (rc._w8 || rc._w8d === rc._pv)); /* past 24.1 the night world itself shows through the glass, so only missing night plates call for the dark (a page opened past 24.1 never gets the copy, and the glass stayed flat navy until 25.1) */ this.S(fr, 'background', bare ? 'linear-gradient(180deg,#111830,#18213C 62%,#141B33 66%,#10162B)' : 'none'); }
+    { const fr = q7.winframe || (q7.winframe = this.$('[data-winframe]')), bare = t >= 24.1 ? parts.some(c => !c || !c._pv) : !(rc && rc._pv && (rc._w8 || rc._w8d === rc._pv)) || this.fadingIn(rc) || !!(q7.world.getAnimations && q7.world.getAnimations().length); /* also while the room's pale backdrop fades off a late 3D room (room7) */ /* past 24.1 the night world itself shows through the glass, so only missing night plates call for the dark (a page opened past 24.1 never gets the copy, and the glass stayed flat navy until 25.1) */ this.S(fr, 'background', bare ? 'linear-gradient(180deg,#111830,#18213C 62%,#141B33 66%,#10162B)' : 'none'); }
     if (!rc || !rc._pv || rc.width < 3 || t >= 24.1) return;
     const x = rc.getContext('2d'), win = () => { x.beginPath(); x.rect(w0[0], w0[1], w0[2] - w0[0], w0[3] - w0[1]); x.clip(); }, dark = () => { const g = x.createLinearGradient(0, w0[1], 0, w0[3]); g.addColorStop(0, '#111830'); g.addColorStop(.62, '#18213C'); g.addColorStop(.66, '#141B33'); g.addColorStop(1, '#10162B'); x.fillStyle = g; x.fillRect(w0[0], w0[1], w0[2] - w0[0], w0[3] - w0[1]); };
     /* the room plate can land before the night's plates (a load straight into the room, a resize): its window is then filled with the night's own
@@ -886,7 +900,7 @@ export class HomeEngine {
     const W = this.W, H = this.H, q = this.q7; if (!q) return;
     { const key = W + 'x' + H + (document.fonts ? document.fonts.status : ''); if (q._k5 !== key && this.fitK5(q) !== false) q._k5 = key; }
     const g = this.gap, d6 = this.d6;
-    this.room7(q, t < 22.9 && !!this.st.arcade8.roomOK && !!(this.m3d.arcade8 && this.m3d.arcade8._sc));
+    { const ok = !!this.st.arcade8.roomOK && !!(this.m3d.arcade8 && this.m3d.arcade8._sc); this.room7(q, t < 22.9 && ok, ok); }
     if (t < 22.9) {
       this.leafB(t);
       q.world.style.clipPath = g && this.gapPoly ? this.gapPoly : 'polygon(0 0,0 0,0 0)'; if (!g || !d6) return;
