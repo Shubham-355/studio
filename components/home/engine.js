@@ -216,7 +216,8 @@ export class HomeEngine {
     this.g2 = { W, H, n, fov, F, L, tan0, tan1, Yh, Hp, sunX, C, shift, yaw, ld, peb, gulls: n ? [[.15, .2], [.75, .16], [.86, .22]] : [[.9, .2], [.95, .14], [.46, .13]] };
     const plate = this.$('[data-plate]', w2), sea = this.$('[data-a8sea]', w2);
     if (plate) Object.assign(plate.style, { width: W + 'px', height: Hp + 'px' });
-    if (sea) { const sh = H * .2; Object.assign(sea.style, { width: W + 'px', height: sh + 'px' }); sea.width = Math.round(W * .6); sea.height = Math.round(sh * .6); }
+    /* the live sea strip: a little sharper than before so the far swell rows stay crisp (it is only H*.2 tall, and only drawn while on screen) */
+    if (sea) { const sh = H * .2, R = this.g2.sr = n ? 1.2 : .8; Object.assign(sea.style, { width: W + 'px', height: sh + 'px' }); sea.width = Math.round(W * R); sea.height = Math.round(sh * R); }
     // One cloud deck spans the whole tilt, from around the torn sky down to the horizon: a warm horizon band (f .4),
     // the main layer (f 1) and a near layer above the apple (f 1.4). Positions are CSS px; sizes scale with the viewport.
     {
@@ -565,10 +566,13 @@ export class HomeEngine {
     const W = this.W, H = this.H, q = this.q2, G = this.g2, T = this.tilt; if (!q || !G || !T) return;
     const dy = T.top - T.topE;
     this.S(q.plate, 'transform', `translateY(${Math.round(T.top)}px)`);
-    { const sc = q.skycl, off = Math.round(T.top) - H, on = t < PB; if (sc) { this.S(sc, 'visibility', on ? 'visible' : 'hidden'); if (on) { this.S(sc, 'transform', `translateY(${off}px)`); q.skl.forEach((cv, i) => { const L = this.decks.sk && this.decks.sk[i]; if (L) this.S(cv, 'transform', `translate(${this.drift(i).toFixed(1)}px,${((this.pf(L.f) - 1) * off).toFixed(1)}px)`); }); } } }
+    { const sc = q.skycl, off = Math.round(T.top) - H, on = t < PB; if (sc) { this.S(sc, 'visibility', on ? 'visible' : 'hidden'); if (on) { this.S(sc, 'transform', `translateY(${off}px)`); q.skl.forEach((cv, i) => { const L = this.decks.sk && this.decks.sk[i]; if (!L) return; const ly = (this.pf(L.f) - 1) * off; this.S(cv, 'transform', `translate(${this.drift(i).toFixed(1)}px,${ly.toFixed(1)}px)`);
+      /* the low warm band hangs right on the horizon: cut it at the sea line so its clouds sit behind the water, not in front of it */
+      if (i === 0) { const cut = Math.round(L.h - (T.top + G.Yh - (off + L.y0 + ly))); this.S(cv, 'clipPath', cut > 0 ? `inset(0 0 ${Math.min(cut, Math.round(L.h))}px 0)` : 'none'); } }); } } }
     const nr = this.q1 && this.q1.near; if (nr) { const o = (T.top - H) * this.pf(1.4), on = o > -H * 1.95; this.S(nr, 'visibility', on ? 'visible' : 'hidden'); if (on) this.S(nr, 'transform', `translate(${this.drift(2).toFixed(1)}px,${o.toFixed(1)}px)`); }
-    const sy = T.top + G.Yh - 2, seaOn = sy < H && sy > -H * .2; /* the strip is H*.2 tall: once it has left the top it is not redrawn (its 2D flush waited on the GPU through the glass entry) */ this.S(q.sea, 'visibility', seaOn ? 'visible' : 'hidden');
-    if (seaOn && q.sx) { this.S(q.sea, 'transform', `translateY(${sy.toFixed(1)}px)`); window.Painter.sea8(q.sx, q.sea.width, q.sea.height, G.sunX * .6, this.now, .6); }
+    const sy = T.top + G.Yh - 2, seaOn = sy < H && sy > -H * .2 && !!(q.plate && q.plate._pv); /* and only over a painted plate: on its own, before the plate lands, the strip's swells float on the bare blue */ /* the strip is H*.2 tall: once it has left the top it is not redrawn (its 2D flush waited on the GPU through the glass entry) */ this.S(q.sea, 'visibility', seaOn ? 'visible' : 'hidden');
+    if (seaOn && q.sx) { this.S(q.sea, 'transform', `translateY(${sy.toFixed(1)}px)`); /* the swells move a couple of px a second, so the strip is repainted on a 20 Hz clock (its position still follows every frame) */
+      const R = G.sr || .6, tq = this._rm ? 0 : Math.floor(this.now * 20) / 20; if (tq !== q.seaQ) { q.seaQ = tq; window.Painter.sea8(q.sx, q.sea.width, q.sea.height, G.sunX * R, tq, R, G.F * (this.n ? .74 : 1)); } }
     q.gulls.forEach((el, i) => { const gp = G.gulls[i]; if (!gp) return; const a = this.now * (.04 + i * .011) + i * 2.1, x = W * gp[0] + Math.sin(a) * W * .03, y = dy + H * gp[1] + Math.sin(a * 1.7) * 6, s2 = (this.n ? .3 : .34) + i * .05, fl = .7 + Math.sin(this.now * 3 + i * 1.3) * .3, dir = Math.cos(a) >= 0 ? 1 : -1;
       this.S(el, 'transform', `translate(${(x - 45).toFixed(1)}px,${(y - 20).toFixed(1)}px) scale(${(s2 * dir).toFixed(3)},${(s2 * fl).toFixed(3)})`); });
     const st = this.st.apple8, u = this.au(t), D = this.dive(u);
