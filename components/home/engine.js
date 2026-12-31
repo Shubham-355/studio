@@ -198,9 +198,9 @@ export class HomeEngine {
     Object.assign(this.$('[data-pupil]').style, { left: (E.cx - pr) + 'px', top: (E.cy - pr) + 'px', width: pr * 2 + 'px', height: pr * 2 + 'px' });
     const m = `radial-gradient(ellipse 50% 50% at 50% 50%, #000 80%, transparent 98%)`; const fc = this.$('[data-facecv]'); fc.style.webkitMaskImage = fc.style.maskImage = m;
     this.$('[data-shadewin]').style.clipPath = `path("${E.path}")`; this.$('[data-lidwin]').style.clipPath = 'none';
-    // the upper lid is drawn live: its skin texture is painted once, a moment after layout, so it never delays the first frame
+    // the upper lid is drawn live: its skin is cut from the face plate (copied once each time that plate lands), so the closed lid is the face's own skin
     { const lc = this.$('[data-lid]'), d = Math.min(2, devicePixelRatio || 1); lc.width = Math.round(fw * d); lc.height = Math.round(fh * d); Object.assign(lc.style, { width: fw + 'px', height: fh + 'px', transform: 'none' }); this.lidCtx = lc.getContext('2d'); this.lidCtx.setTransform(d, 0, 0, d, 0, 0);
-      this.lid14 = { tex: null, lashes: [], w: fw, h: fh }; this._lc = -1; clearTimeout(this._lidT); this._lidT = setTimeout(() => { const L = this.lid14; if (L && P.lidTex14) { L.tex = P.lidTex14(fw, fh); this._lc = -1; } }, 700); }
+      this.lid14 = { skin: null, fv: null, fb: null, fc: this.$('[data-facecv]'), lashes: [], w: fw, h: fh, d }; this._lc = -1; clearTimeout(this._lidT); }
     const cap = this.$('[data-herocap]');
     if (cap) cap.style.display = (!n && cx + rx + 44 + 230 > W - 16) ? 'none' : ''; if (cap) Object.assign(cap.style, n ? { left: (cx - rx) + 'px', top: Math.max(76, cy - ry - 64) + 'px', maxWidth: rx * 2 + 'px' } : { left: (cx + rx + 44) + 'px', top: (cy - ry * .3) + 'px', maxWidth: '220px' });
     this.q1 = { face, eye: this.$('[data-eyeball]'), wrap: this.$('[data-skywrap]'), plate: this.$('[data-skyplate]'), rim: this.$('[data-rim]'), near: this.$('[data-near]'), lid: this.$('[data-lid]'), pupil: this.$('[data-pupil]'), glint: this.$('[data-glint]'), scrim: this.$('[data-navscrim]'), cl: this.$('[data-skycl]'), tsh: this.$('[data-tearsh]') };
@@ -1159,18 +1159,22 @@ export class HomeEngine {
     this._blinkT = setTimeout(() => { if (!this.red() && (this.t || 0) < .8 && !document.hidden) this.startBlink(Math.random() < .2); this.blink(); }, 3000 + Math.random() * 5000);
   }
   startBlink(dbl) { if (!this._bk) { this._bk = { t0: performance.now(), dbl }; this._snd && this._snd.blink(); } this._act = performance.now(); }
-  /* lid closure 0..1: close 110ms ease-in, hold 50ms, open 190ms ease-out; a double blink repeats after 70ms */
+  /* lid closure 0..1: a 100ms close that speeds up and brakes into a 2% squeeze at contact, a 40ms settle, then a 190ms open that starts gently
+     and eases out; a double blink repeats after 70ms */
   blinkC(now) {
-    const b = this._bk; if (!b) return 0; const C = 110, Hd = 50, O = 190, T1 = C + Hd + O, GAP = 70, e = now - b.t0;
+    const b = this._bk; if (!b) return 0; const C = 100, Hd = 40, O = 190, T1 = C + Hd + O, GAP = 70, e = now - b.t0;
     if (e >= (b.dbl ? 2 * T1 + GAP : T1)) { this._bk = null; return 0; }
-    const one = x => x < 0 ? 0 : x < C ? (x / C) ** 2 : x < C + Hd ? 1 : x < T1 ? (1 - (x - C - Hd) / O) ** 2 : 0;
+    const s3 = v => v * v * (3 - 2 * v);
+    const one = x => x <= 0 ? 0 : x < C ? 1.02 * (1 - Math.cos(Math.PI * Math.pow(x / C, 1.3))) / 2 : x < C + Hd ? 1 + .02 * (1 - s3((x - C) / Hd)) : x < T1 ? 1 - s3(Math.pow((x - C - Hd) / O, .8)) : 0;
     return b.dbl && e >= T1 ? one(e - T1 - GAP) : one(e);
   }
   drawLid(c) {
     const L = this.lid14, x = this.lidCtx, g = this.g1, P = window.Painter; if (!L || !x || !g || !P.lidDraw14) return;
     if (!L.lashes.length) L.lashes = P.lashes14(g.E);
+    const fc = L.fc, fv = fc && fc._pv; if (fv && fv !== L.fv && P.lidPrep14) { L.fv = fv; L.skin = P.lidPrep14(g.E, L.w, L.h, fc, L.d); this._lc = -1; }
+    if (!L.skin && c > 0 && !L.fb && P.lidTex14) L.fb = P.lidTex14(L.w, L.h);
     if (Math.abs(c - this._lc) < 1e-4) return; this._lc = c;
-    P.lidDraw14(x, L.w, L.h, g.E, c, L.tex, L.lashes, 2 * c);
+    P.lidDraw14(x, L.w, L.h, g.E, c, L.skin, L.lashes, 2 * c, L.fb);
   }
 
   /* ---------- cursor ---------- */
