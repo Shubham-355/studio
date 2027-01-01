@@ -170,7 +170,7 @@ export class HomeEngine {
     this.blocks = this.$$('[data-copy]').map(el => ({ el, m: el.dataset.copy === 'm', id: el.dataset.id, a: +el.dataset.a, b: +el.dataset.b, hero: el.hasAttribute('data-hero'), w: this.$$('[data-w]', el), v: -1 }));
     this.eqStg(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this._alive && this.eqStg());
     this.dvEls = this.$$('[data-dove]'); this.fEls = this.$$('[data-founder]');
-    this.fst = this.fEls.map(el => ({ ph: 0, hv: 0, orb: 0, th: this.$$('[data-th]', el), res: this.$('[data-res]', el), turn: this.$('[data-turn]', el), head: this.$('[data-head]', el), body: this.$('[data-body]', el), orbs: this.$$('[data-orb]', el), panel: this.$('[data-panel]', el) }));
+    this.fst = this.fEls.map(el => ({ ph: 0, hv: 0, orb: 0, th: this.$$('[data-th]', el), res: this.$('[data-res]', el), turn: this.$('[data-turn]', el), head: this.$('[data-head]', el), body: this.$('[data-body]', el), plinth: this.$('[data-plinth]', el), orbs: this.$$('[data-orb]', el), panel: this.$('[data-panel]', el) }));
     this.$$('[data-kscale]').forEach(el => el.style.zoom = this.n ? '1.1' : String(Math.min(1.45, this.H / 620)));
     if (this.n) this.bakeKeep();
     this._ballT = null; this._nogl = !!this.q('nogl');
@@ -305,7 +305,7 @@ export class HomeEngine {
   layout6() {
     const H = this.H, n = this.n, w6 = this.wEl[5]; if (!w6) return;
     this.F6 = n ? H * .52 : H * .9; this.hy6 = H * .56; this.fovW = 2 * Math.atan(H / 2 / this.F6) * 180 / Math.PI; this.px6 = n ? [-.4, .4, -.4, .4] : [-1.35, 1.35, -1.35, 1.35]; this.pw6 = n ? 1.05 : 1;
-    Object.assign(this.st.arcade8, { xw: n ? 1.3 : 2.6, ze: ZE, dz: DOORZ, fs: this.px6.map((x, i) => [-x, CZ[i], 2.4]) });
+    Object.assign(this.st.arcade8, { xw: n ? 1.3 : 2.6, ze: ZE, dz: DOORZ, fs: this.px6.map((x, i) => [-x, CZ[i], 2.4]), pl: this.px6.map((x, i) => this.companies[i] && this.companies[i].stand ? [-x, CZ[i], this.pw6] : null) });
     this.dk6 = null;
     this.q6 = { world: w6, cam: this.$('[data-cam]', w6), plate: this.$('[data-plate]', w6), door: this.$('[data-door]', w6), leafw: this.$('[data-leafw]', w6), leaf: this.$('[data-leaf]', w6), train: this.$('[data-train]', w6) };
     /* the door's painted wood (hundreds of grain strokes) is drawn while the page is idle, not on the arcade's first frame where it held up the crown */
@@ -461,7 +461,7 @@ export class HomeEngine {
       eyeshade: () => ['eyeShade6', [g.fw, g.fh]], eyeglint: () => ['eyeGlint6', [g.fw, g.fh, g.ir]],
       skin: () => ['skinField6', [g.PW, g.PH, { $eye: [g.fw, g.fh] }, g.ox, g.oy]],
       a8sky: () => ['apple9Sky', [this.g2]], room: () => ['room', [R]],
-      desert: () => ['arcade7', [{ hy: .56, F: n ? .52 : .9, xw: n ? 1.3 : 2.6 }]], founder: cv => ['founder7', [+cv.dataset.v]],
+      desert: () => ['arcade7', [{ hy: .56, F: n ? .52 : .9, xw: n ? 1.3 : 2.6 }]], founder: cv => ['founder7', [+cv.dataset.v]], head: cv => ['head7', [+cv.dataset.v]],
       night: () => ['nightSea', [this.nightOpt()]], morning: () => ['morning9', [this.tearSky()]],
     };
     const remote = canPaintRemotely() && !this.q('noworker');
@@ -764,6 +764,8 @@ export class HomeEngine {
     this.S(q.cam, 'transform', 'none'); this.S(q.world, 'clipPath', Q ? Q.clip : 'none'); this.S(q.world, 'webkitMaskImage', 'none'); this.S(q.world, 'maskImage', 'none');
     /* the painted stand-in stays under the 3D canvas until that canvas has faded in, so the swap is a crossfade, never stand-in, bare sand, scene */ this.S(q.plate, 'visibility', a8.ready && !(this.m3d.arcade8 && this.m3d.arcade8._fade > performance.now()) ? 'hidden' : 'visible');
     const dt = Math.min(.1, Math.max(0, this.now - (this._n6 || this.now))); this._n6 = this.now;
+    /* the plinths are stone boxes in the 3D hall once it is up (scene3d arcade8); until then the CSS stand-ins show */
+    const p3d = a8.ready && !(this.m3d.arcade8 && this.m3d.arcade8._fade > performance.now());
     this.fEls.forEach((el, i) => {
       const co = this.companies[i], fs = this.fst[i]; if (!fs) return;
       const pr = pj(-this.px6[i], 0, CZ[i]), dz = pr[2];
@@ -782,7 +784,9 @@ export class HomeEngine {
       this.S(fs.res, 'opacity', sm(.45, .8, R).toFixed(3));
       this.S(fs.turn, 'transform', `translateY(${(Math.sin(this.now * 1.1 + i) * 4).toFixed(1)}px) rotateY(${(Math.sin(this.now * .7) * (4 + fs.hv * 30)).toFixed(1)}deg) scale(${(mx(.3, 1, rs) * (1 + fs.hv * .08)).toFixed(3)})`);
       if (fs.orbs.length) { fs.orb += dt * (.4 + fs.hv * 1.6); fs.orbs.forEach((p, j) => { const a = fs.orb * (1.6 - j * .4) + j * 2.1, rx = j ? 70 : 46, ry = j ? 20 : 13; this.S(p, 'transform', `translate(${(90 + Math.cos(a) * rx - 12).toFixed(1)}px,${(90 + Math.sin(a) * ry - 12).toFixed(1)}px)`); this.S(p, 'zIndex', Math.sin(a) > 0 ? '2' : '0'); }); }
-      this.S(fs.head, 'transform', `rotate(${((1 - R) * 7 - R * 4).toFixed(2)}deg)`);
+      /* the reader's head is behind his paper, so it only nods; the others tilt while they think */
+      this.S(fs.head, 'transform', `rotate(${(((1 - R) * 7 - R * 4) * (co.v === 1 ? .3 : 1)).toFixed(2)}deg)`);
+      if (fs.plinth) this.S(fs.plinth, 'visibility', p3d ? 'hidden' : 'visible');
       this.S(fs.body, 'transform', `rotate(${((1 - R) * .8).toFixed(2)}deg) scaleY(${(1 - (1 - R) * .014).toFixed(4)})`);
       this.mv['card' + i] = sm(3.9, 3.1, dz) * sm(1.0, 1.6, dz);
       if (!n) { const gx = this.gutter(); this.pos['card' + i] = X < W / 2 ? [W - gx - 280, 'mid'] : [gx, 'mid']; }

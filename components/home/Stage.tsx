@@ -205,9 +205,12 @@ export default function Stage({ studioName, narrow, reflSize, tagW, tagT, tagNot
             return (
               <div key={c.name} style={{ display: "contents" }}>
                 <div data-founder data-hover onMouseEnter={() => onFounder(i, true)} onMouseLeave={() => onFounder(i, false)} className={s.abs} style={{ width: 300, height: 600, transformOrigin: "0 0" }}>
-                  {c.stand && <div style={{ position: "absolute", left: 78, width: 144, top: 540, height: 60, background: "linear-gradient(90deg,#F2D2A6,#D9A874 45%,#8E5A40)", boxShadow: "inset 0 4px 0 rgba(255,240,210,.5)" }} />}
-                  <canvas data-paint="founder" data-v={c.v} data-body aria-hidden style={plate({ left: 0, top: c.stand ? 140 : 200, width: 300, height: 400, transformOrigin: "50% 100%" })} />
-                  <canvas data-paint="head" data-v={c.v} data-head aria-hidden style={plate({ left: 105, top: c.stand ? 44 : 172, width: 90, height: 110, transformOrigin: "50% 88%" })} />
+                  {/* the plinth is a stone box in the 3D hall; this stand-in shows only until that scene is up */}
+                  {c.stand && <div data-plinth style={{ position: "absolute", left: 78, width: 144, top: 540, height: 60, background: "linear-gradient(90deg,#F2D2A6,#D9A874 45%,#8E5A40)", boxShadow: "inset 0 4px 0 rgba(255,240,210,.5)" }} />}
+                  {/* the body plate runs 40px below the feet for their contact shadow; standing heads face us and sit over the coat collar, seated ones (seen in three-quarter and from behind) sit under it */}
+                  {!c.stand && <canvas data-paint="head" data-v={c.v} data-head aria-hidden style={plate({ left: 105, top: 172, width: 90, height: 110, transformOrigin: "50% 88%" })} />}
+                  <canvas data-paint="founder" data-v={c.v} data-body aria-hidden style={plate({ left: 0, top: c.stand ? 140 : 200, width: 300, height: 440, transformOrigin: "50% 90.91%" })} />
+                  {c.stand && <canvas data-paint="head" data-v={c.v} data-head aria-hidden style={plate({ left: 105, top: 44, width: 90, height: 110, transformOrigin: "50% 88%" })} />}
                   {th.map((k, j) => (
                     <canvas key={j} data-paint="thought" data-kind={k} data-th aria-hidden className={s.abs} style={{ width: 92, height: 92, transformOrigin: "46px 46px" }} />
                   ))}
